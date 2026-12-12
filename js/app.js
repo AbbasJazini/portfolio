@@ -59,7 +59,8 @@
   cvList("#experience", "#exp-head", A.experience, "role", "company");
   cvList("#education", "#edu-head", A.education, "title", "place");
   A.capabilities.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("#caps").append(li); });
-  A.awards.forEach((aw) => {
+  if (!(A.awards || []).length) { $("#awards-head").hidden = true; $("#awards").hidden = true; }
+  (A.awards || []).forEach((aw) => {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.textContent = aw.name;
     const c = document.createElement("span"); c.className = "count"; c.textContent = `×${aw.count}`;
