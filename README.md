@@ -26,6 +26,17 @@ You can also edit `data/content.js` by hand in any text editor.
 Recommended media: card video 1280×800 or 1280×720 MP4 (H.264, no sound, 5–10 s, under ~3 MB), plus a poster JPG;
 project page images about 2000–2400 px wide JPG/WebP.
 
+## Live site
+https://davahakiin.github.io/portfolio/ (repository: https://github.com/Davahakiin/portfolio)
+
+To publish changes made with the editor, open a terminal in this folder and run:
+
+    git add -A
+    git commit -m "Update content"
+    git push
+
+GitHub Pages updates the live site about a minute later.
+
 ## Put it online (GitHub Pages, free)
 1. Create a repository on github.com (for example `portfolio`).
 2. Upload everything in this folder (drag and drop on the repository page, or use GitHub Desktop).
