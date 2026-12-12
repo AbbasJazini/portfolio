@@ -5,15 +5,15 @@ Plain static site: no build step, no server code, no external libraries (the 3D 
 ## Run it on your computer
 Open a terminal in this folder and run:
 
-    python -m http.server 8765 --bind 127.0.0.1
+    python -m http.server 47321 --bind 127.0.0.1
 
-- Site: http://127.0.0.1:8765
-- Editor: http://127.0.0.1:8765/admin/
+- Site: http://127.0.0.1:47321
+- Editor: http://127.0.0.1:47321/admin/
 
 (Opening `index.html` by double-click does not work: browsers block the card textures for files opened from disk.)
 
 ## Edit content with the local editor
-1. Open http://127.0.0.1:8765/admin/ in Chrome or Edge.
+1. Open http://127.0.0.1:47321/admin/ in Chrome or Edge.
 2. Click **Open portfolio folder** and choose this folder (the one with `index.html`). Allow editing when the browser asks.
 3. Edit name, About text, capabilities, awards, links and projects. **Choose card file** / **Add images or videos** copy your files into `assets/projects/<project>/`.
 4. Click **Save changes** (or Ctrl+S), then reload the site tab.
