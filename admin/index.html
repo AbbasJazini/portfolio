@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap">
+<title>Portfolio Editor</title>
+<style>
+/* Local content editor for the portfolio. It reads and writes data/content.js and copies media
+   into assets/projects/<slug>/ inside the portfolio folder you open. Nothing leaves your computer. */
+:root{--bg:#f4f3ef;--card:#fff;--ink:#161616;--muted:#6c6b66;--line:#e3e2dc;--accent:#161616;--ok:#1d7a46;--warn:#b4431f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);background:rgba(244,243,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{font-size:13px;color:var(--muted)}
+.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}
+main{max-width:980px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+h2{font-size:16px;margin:0 0 14px;font-weight:600}
+h3{font-size:14px;margin:18px 0 8px;font-weight:600}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.grid .full{grid-column:1/-1}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f0efea}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{background:#000}
+button.danger{color:var(--warn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-bottom:8px;align-items:center}
+.row.links{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+.proj{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.proj>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;background:#faf9f6}
+.proj>summary::-webkit-details-marker{display:none}
+.proj .body{padding:16px}
+.thumb{width:72px;height:45px;border-radius:6px;object-fit:cover;background:#ddd;flex:none}
+.pname{font-weight:600}.ptype{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.media{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border:1px dashed var(--line);border-radius:8px}
+.media .thumb{width:120px;height:75px}
+.gallery{display:grid;gap:8px}
+.gitem{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px}
+.gitem .thumb{width:96px;height:60px}
+.small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.row,.row.links{grid-template-columns:minmax(0,1fr) auto}.row input:nth-child(2){grid-column:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Portfolio Editor</h1>
+  <div class="bar">
+    <span class="status" id="status" role="status">No folder open</span>
+    <a href="../" target="_blank" rel="noopener" style="color:inherit;font-size:14px">View site</a>
+    <button id="open" class="primary" type="button">Open portfolio folder</button>
+    <button id="save" class="primary" type="button" disabled>Save changes</button>
+  </div>
+</header>
+<main id="app">
+  <div class="empty" id="intro">
+    <p>Click <b>Open portfolio folder</b> and choose the <b>portfolio</b> folder (the one that contains <b>index.html</b>).</p>
+    <p class="small">Works in Chrome or Edge. Your files stay on this computer; Save writes <b>data/content.js</b> and copies chosen media into <b>assets/projects/</b>.</p>
+  </div>
+</main>
+
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const statusEl = $("#status");
+let root = null;      // FileSystemDirectoryHandle of the portfolio folder
+let data = null;      // the SITE_CONTENT object being edited
+let dirty = false;
+const urlCache = new Map();
+
+function setStatus(msg, kind = "") { statusEl.textContent = msg; statusEl.className = "status " + kind; }
+function markDirty() { dirty = true; setStatus("Unsaved changes", "warn"); $("#save").disabled = false; }
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-") || "project";
+const mediaType = (name) => /\.(mp4|webm|mov)$/i.test(name) ? "video" : "image";
+const safeName = (name) => name.replace(/[^\w.-]+/g, "-").toLowerCase();
+
+/* ---------- Files ---------- */
+async function getDir(path, create = false) {
+  let d = root;
+  for (const part of path.split("/").filter(Boolean)) d = await d.getDirectoryHandle(part, { create });
+  return d;
+}
+async function getFile(path) {
+  const parts = path.split("/");
+  const dir = await getDir(parts.slice(0, -1).join("/"));
+  return (await dir.getFileHandle(parts.at(-1))).getFile();
+}
+async function writeFile(path, contents) {
+  const parts = path.split("/");
+  const dir = await getDir(parts.slice(0, -1).join("/"), true);
+  const fh = await dir.getFileHandle(parts.at(-1), { create: true });
+  const w = await fh.createWritable();
+  await w.write(contents);
+  await w.close();
+}
+async function mediaUrl(path) {
+  if (!path || !root) return "";
+  if (urlCache.has(path)) return urlCache.get(path);
+  try { const u = URL.createObjectURL(await getFile(path)); urlCache.set(path, u); return u; }
+  catch { return ""; }
+}
+// Copy a file the user picked into assets/projects/<slug>/ and return its site-relative path.
+async function importMedia(file, slug) {
+  const folder = slug === "profile" || slug === "cv" ? `assets/${slug}` : `assets/projects/${slug}`;
+  const path = `${folder}/${safeName(file.name)}`;
+  await writeFile(path, file);
+  urlCache.delete(path);
+  return path;
+}
+function pickFiles(accept, multiple = false) {
+  return new Promise((resolve) => {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = accept; inp.multiple = multiple;
+    inp.onchange = () => resolve([...inp.files]);
+    inp.click();
+  });
+}
+
+/* ---------- Load / save content.js ---------- */
+function parseContent(text) {
+  const fakeWindow = {};
+  new Function("window", text)(fakeWindow);
+  if (!fakeWindow.SITE_CONTENT) throw new Error("data/content.js does not define window.SITE_CONTENT");
+  return fakeWindow.SITE_CONTENT;
+}
+function serialize(obj) {
+  return `/*
+  ALL SITE CONTENT LIVES IN THIS FILE. It is written by admin/index.html (the local editor),
+  but you can also edit it by hand. Media paths are relative to index.html.
+  card.type / gallery type: "video" (mp4) or "image" (jpg, png, webp, svg).
+*/
+window.SITE_CONTENT = ${JSON.stringify(obj, null, 2)};
+`;
+}
+async function openFolder() {
+  if (!window.showDirectoryPicker) { setStatus("This browser cannot open folders. Use Chrome or Edge.", "warn"); return; }
+  try {
+    const dir = await window.showDirectoryPicker({ id: "portfolio", mode: "readwrite" });
+    root = dir;
+    const text = await (await getFile("data/content.js")).text();
+    data = parseContent(text);
+    dirty = false; $("#save").disabled = true;
+    setStatus(`Opened “${dir.name}”`, "ok");
+    render();
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    root = null;
+    setStatus(err.name === "NotFoundError" ? "That folder has no data/content.js. Pick the portfolio folder." : "Could not open: " + err.message, "warn");
+  }
+}
+async function save() {
+  try {
+    await writeFile("data/content.js", serialize(data));
+    dirty = false; $("#save").disabled = true;
+    setStatus("Saved. Reload the site to see the changes.", "ok");
+  } catch (err) { setStatus("Save failed: " + err.message, "warn"); }
+}
+$("#open").addEventListener("click", openFolder);
+$("#save").addEventListener("click", save);
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s" && root) { e.preventDefault(); save(); } });
+
+/* ---------- Small DOM helpers ---------- */
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (v !== undefined && v !== null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+let uid = 0;
+// A labelled input bound to obj[key].
+function field(labelText, obj, key, opts = {}) {
+  const id = "f" + (++uid);
+  const input = opts.multiline ? h("textarea", { id }) : h("input", { id, type: opts.type || "text" });
+  input.value = obj[key] ?? "";
+  input.addEventListener("input", () => { obj[key] = opts.type === "number" ? Number(input.value) : input.value; opts.onInput?.(input.value); markDirty(); });
+  return h("div", { class: opts.full ? "full" : "" }, h("label", { for: id }, labelText), input);
+}
+// A textarea that edits an array of strings, one item per line (or per blank-line-separated paragraph).
+function listField(labelText, obj, key, sep = "\n") {
+  const id = "f" + (++uid);
+  const ta = h("textarea", { id });
+  ta.value = (obj[key] || []).join(sep);
+  ta.addEventListener("input", () => { obj[key] = ta.value.split(sep === "\n" ? /\n/ : /\n\s*\n/).map((s) => s.trim()).filter(Boolean); markDirty(); });
+  return h("div", { class: "full" }, h("label", { for: id }, labelText), ta);
+}
+async function thumbFor(item) {
+  const src = item?.type === "video" ? (item.poster || item.src) : item?.src;
+  const url = await mediaUrl(src);
+  if (item?.type === "video" && !item.poster && url) {
+    const v = h("video", { class: "thumb", muted: "", playsinline: "" }); v.src = url; v.muted = true; return v;
+  }
+  const img = h("img", { class: "thumb", alt: "" }); if (url) img.src = url; return img;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const app = $("#app");
+  data.intro ||= { label: "About me", tagline: "", availability: "", button: "Read my CV", photo: "" };
+  data.about.experience ||= []; data.about.education ||= [];
+  app.replaceChildren(profileSection(), introSection(), aboutSection(), projectsSection());
+}
+
+function profileSection() {
+  return h("section", {}, h("h2", {}, "Name and title"),
+    h("div", { class: "grid" }, field("Your name", data.person, "name"), field("Job title", data.person, "title")));
+}
+
+// Editable rows for a list of objects (experience, education, ...).
+function rowsEditor(list, cols, blank, addLabel) {
+  const box = h("div");
+  const draw = () => box.replaceChildren(...list.map((item, i) => h("div", { class: "row", style: `grid-template-columns:${cols.map((c) => c.w || "minmax(0,1fr)").join(" ")} auto` },
+    ...cols.map((c) => { const inp = h("input", { "aria-label": c.label, placeholder: c.label }); inp.value = item[c.key] || ""; inp.oninput = () => { item[c.key] = inp.value; markDirty(); }; return inp; }),
+    h("button", { type: "button", class: "danger", onclick: () => { list.splice(i, 1); markDirty(); draw(); } }, "Remove"))));
+  draw();
+  return h("div", {}, box, h("button", { type: "button", onclick: () => { list.push({ ...blank }); markDirty(); draw(); } }, addLabel));
+}
+
+function introSection() {
+  const I = data.intro;
+  const photoBox = h("div", { class: "media" });
+  const drawPhoto = async () => {
+    const t = await thumbFor(I.photo ? { type: "image", src: I.photo } : null);
+    photoBox.replaceChildren(t, h("div", { class: "small" }, I.photo || "No photo (optional)"), h("span", { class: "spacer" }),
+      h("button", { type: "button", onclick: async () => { const [f] = await pickFiles("image/*"); if (!f) return; I.photo = await importMedia(f, "profile"); markDirty(); drawPhoto(); } }, I.photo ? "Change photo" : "Add photo"),
+      I.photo ? h("button", { type: "button", class: "danger", onclick: () => { I.photo = ""; markDirty(); drawPhoto(); } }, "Remove") : null);
+  };
+  drawPhoto();
+  return h("section", {}, h("h2", {}, "First card (about you)"),
+    h("p", { class: "hint" }, "The first card in the carousel. Clicking it opens the About / CV panel."),
+    h("div", { class: "grid" },
+      field("Small label (top of card)", I, "label"), field("Availability (leave empty to hide)", I, "availability"),
+      field("One-line intro", I, "tagline", { full: true }), field("Button text", I, "button")),
+    h("h3", {}, "Photo (optional, shown on wide screens)"), photoBox);
+}
+
+function aboutSection() {
+  const A = data.about;
+  const awards = h("div");
+  const drawAwards = () => awards.replaceChildren(...A.awards.map((aw, i) => h("div", { class: "row" },
+    (() => { const inp = h("input", { "aria-label": "Award name" }); inp.value = aw.name; inp.oninput = () => { aw.name = inp.value; markDirty(); }; return inp; })(),
+    (() => { const inp = h("input", { type: "number", min: "1", "aria-label": "Count" }); inp.value = aw.count; inp.oninput = () => { aw.count = Number(inp.value) || 1; markDirty(); }; return inp; })(),
+    h("button", { type: "button", class: "danger", onclick: () => { A.awards.splice(i, 1); markDirty(); drawAwards(); } }, "Remove"))));
+  drawAwards();
+  const links = h("div");
+  const drawLinks = () => links.replaceChildren(...A.links.map((l, i) => h("div", { class: "row links" },
+    (() => { const inp = h("input", { "aria-label": "Link label", placeholder: "LinkedIn" }); inp.value = l.label; inp.oninput = () => { l.label = inp.value; markDirty(); }; return inp; })(),
+    (() => { const inp = h("input", { "aria-label": "Link URL", placeholder: "https://" }); inp.value = l.url; inp.oninput = () => { l.url = inp.value; markDirty(); }; return inp; })(),
+    h("button", { type: "button", class: "danger", onclick: () => { A.links.splice(i, 1); markDirty(); drawLinks(); } }, "Remove"))));
+  drawLinks();
+  return h("section", {}, h("h2", {}, "About panel"),
+    h("div", { class: "grid" },
+      field("Heading", A, "heading", { full: true }),
+      listField("Paragraphs (leave an empty line between paragraphs)", A, "paragraphs", "\n\n"),
+      listField("Capabilities (one per line)", A, "capabilities")),
+    h("h3", {}, "Experience (CV)"),
+    rowsEditor(A.experience, [{ key: "role", label: "Role" }, { key: "company", label: "Company" }, { key: "years", label: "Years", w: "130px" }], { role: "", company: "", years: "" }, "Add experience"),
+    h("h3", {}, "Education (CV)"),
+    rowsEditor(A.education, [{ key: "title", label: "Degree / course" }, { key: "place", label: "School" }, { key: "years", label: "Years", w: "130px" }], { title: "", place: "", years: "" }, "Add education"),
+    h("h3", {}, "Awards & recognition"), awards,
+    h("button", { type: "button", onclick: () => { A.awards.push({ name: "", count: 1 }); markDirty(); drawAwards(); } }, "Add award"),
+    h("h3", {}, "Call to action"),
+    h("div", { class: "grid" }, field("Text", A.cta, "text", { full: true }), field("Button label", A.cta, "buttonLabel"), field("Button link (booking page)", A.cta, "url")),
+    h("h3", {}, "Links"), links,
+    h("button", { type: "button", onclick: () => { A.links.push({ label: "", url: "" }); markDirty(); drawLinks(); } }, "Add link"),
+    h("h3", {}, "Email and CV file"), h("div", { class: "grid" }, field("Email address", A, "email"), cvFileField(A)));
+}
+function cvFileField(A) {
+  const info = h("div", { class: "small" }, A.cvFile || "No PDF (optional)");
+  return h("div", {}, h("label", {}, "CV as PDF (optional)"), h("div", { class: "bar" }, info,
+    h("button", { type: "button", onclick: async () => { const [f] = await pickFiles("application/pdf"); if (!f) return; A.cvFile = await importMedia(f, "cv"); info.textContent = A.cvFile; markDirty(); } }, "Choose PDF")));
+}
+
+function projectsSection() {
+  const list = h("div");
+  const draw = (openIndex = -1) => {
+    list.replaceChildren(...data.projects.map((p, i) => projectCard(p, i, i === openIndex, draw)));
+  };
+  draw();
+  return h("section", {}, h("h2", {}, "Projects"),
+    h("p", { class: "hint" }, "The order here is the order in the carousel. Media you choose is copied into the portfolio folder."),
+    list,
+    h("button", { type: "button", class: "primary", onclick: () => {
+      let base = "new-project", slug = base, n = 2;
+      while (data.projects.some((p) => p.slug === slug)) slug = `${base}-${n++}`;
+      data.projects.push({ slug, name: "New Project", type: "", role: "", client: "", clientUrl: "", viewUrl: "", card: { type: "image", src: "" }, gallery: [] });
+      markDirty(); draw(data.projects.length - 1);
+    } }, "Add project"));
+}
+
+function projectCard(p, i, open, redraw) {
+  const thumb = h("span"); thumbFor(p.card).then((t) => thumb.replaceWith(t));
+  const nameEl = h("span", { class: "pname" }, p.name || "Untitled");
+  const move = (d) => { const j = i + d; if (j < 0 || j >= data.projects.length) return; [data.projects[i], data.projects[j]] = [data.projects[j], data.projects[i]]; markDirty(); redraw(j); };
+  const summary = h("summary", {}, thumb,
+    h("span", {}, nameEl, h("br"), h("span", { class: "ptype" }, [p.type, p.role].filter(Boolean).join(" · "))),
+    h("span", { class: "spacer" }),
+    h("button", { type: "button", "aria-label": "Move up", onclick: (e) => { e.preventDefault(); move(-1); }, ...(i === 0 ? { disabled: "" } : {}) }, "↑"),
+    h("button", { type: "button", "aria-label": "Move down", onclick: (e) => { e.preventDefault(); move(1); }, ...(i === data.projects.length - 1 ? { disabled: "" } : {}) }, "↓"));
+  const body = h("div", { class: "body" },
+    h("div", { class: "grid" },
+      field("Project name", p, "name", { onInput: (v) => { nameEl.textContent = v || "Untitled"; } }),
+      field("Link name (letters, numbers, dashes — used in the address)", p, "slug"),
+      field("Type (e.g. Website, Brand Film)", p, "type"),
+      field("Your role", p, "role"),
+      field("Client / agency", p, "client"),
+      field("Client website", p, "clientUrl"),
+      field("“View” link (live project)", p, "viewUrl"),
+      (() => {
+        const id = "f" + (++uid);
+        const cb = h("input", { type: "checkbox", id, style: "width:auto;margin-right:8px" });
+        cb.checked = p.showViewButton !== false;
+        cb.onchange = () => { p.showViewButton = cb.checked; markDirty(); };
+        return h("div", { style: "display:flex;align-items:end;padding-bottom:10px" }, h("label", { for: id, style: "display:flex;align-items:center;color:var(--ink);margin:0" }, cb, "Show “View project” button"));
+      })(),
+      (p.description ||= [], listField("Description in the side box (empty line between paragraphs)", p, "description", "\n\n"))),
+    h("h3", {}, "Carousel card (video or image)"), cardMedia(p, redraw, i),
+    h("h3", {}, "Project page: images, GIFs, videos and text blocks (left column)"), galleryEditor(p),
+    h("p", {}, h("button", { type: "button", class: "danger", onclick: () => {
+      if (!confirm(`Remove “${p.name}” from the site? Its media files stay in the folder.`)) return;
+      data.projects.splice(i, 1); markDirty(); redraw();
+    } }, "Remove project")));
+  const det = h("details", { class: "proj" }, summary, body);
+  if (open) det.open = true;
+  return det;
+}
+
+function cardMedia(p, redraw, i) {
+  const box = h("div", { class: "media" });
+  const draw = async () => {
+    const t = await thumbFor(p.card);
+    box.replaceChildren(t,
+      h("div", { class: "small" }, p.card.src ? `${p.card.type}: ${p.card.src}` : "No card media yet"),
+      h("span", { class: "spacer" }),
+      h("button", { type: "button", onclick: async () => {
+        const [f] = await pickFiles("video/mp4,video/webm,image/*"); if (!f) return;
+        const src = await importMedia(f, p.slug || slugify(p.name));
+        p.card = { type: mediaType(f.name), src, ...(p.card.poster && mediaType(f.name) === "video" ? { poster: p.card.poster } : {}) };
+        markDirty(); draw(); redraw(i);
+      } }, "Choose card file"),
+      p.card.type === "video" ? h("button", { type: "button", onclick: async () => {
+        const [f] = await pickFiles("image/*"); if (!f) return;
+        p.card.poster = await importMedia(f, p.slug || slugify(p.name)); markDirty(); draw();
+      } }, p.card.poster ? "Change poster" : "Add poster image") : null);
+  };
+  draw();
+  return box;
+}
+
+function galleryEditor(p) {
+  const wrap = h("div", { class: "gallery" });
+  const draw = () => {
+    wrap.replaceChildren(...p.gallery.map((g, k) => {
+      const mv0 = (d) => { const j = k + d; if (j < 0 || j >= p.gallery.length) return; [p.gallery[k], p.gallery[j]] = [p.gallery[j], p.gallery[k]]; markDirty(); draw(); };
+      if (g.type === "text") {
+        const title = h("input", { "aria-label": "Text block title", placeholder: "Title (optional)" });
+        title.value = g.title || ""; title.oninput = () => { g.title = title.value; markDirty(); };
+        const body = h("textarea", { "aria-label": "Text block text", placeholder: "Text (empty line between paragraphs)" });
+        body.value = g.text || ""; body.oninput = () => { g.text = body.value; markDirty(); };
+        return h("div", { class: "gitem" }, h("div", { class: "thumb", style: "display:grid;place-items:center;font-size:12px" }, "Text"),
+          h("div", {}, title, body),
+          h("div", { class: "bar" },
+            h("button", { type: "button", "aria-label": "Move up", onclick: () => mv0(-1) }, "↑"),
+            h("button", { type: "button", "aria-label": "Move down", onclick: () => mv0(1) }, "↓"),
+            h("button", { type: "button", class: "danger", onclick: () => { p.gallery.splice(k, 1); markDirty(); draw(); } }, "Remove")));
+      }
+      const t = h("span"); thumbFor(g).then((el) => t.replaceWith(el));
+      const alt = h("input", { "aria-label": "Description", placeholder: "Short description (for screen readers)" });
+      alt.value = g.alt || ""; alt.oninput = () => { g.alt = alt.value; markDirty(); };
+      const mv = (d) => { const j = k + d; if (j < 0 || j >= p.gallery.length) return; [p.gallery[k], p.gallery[j]] = [p.gallery[j], p.gallery[k]]; markDirty(); draw(); };
+      return h("div", { class: "gitem" }, t,
+        h("div", {}, alt, h("div", { class: "small" }, `${g.type}: ${g.src}`)),
+        h("div", { class: "bar" },
+          h("button", { type: "button", "aria-label": "Move up", onclick: () => mv(-1) }, "↑"),
+          h("button", { type: "button", "aria-label": "Move down", onclick: () => mv(1) }, "↓"),
+          h("button", { type: "button", class: "danger", onclick: () => { p.gallery.splice(k, 1); markDirty(); draw(); } }, "Remove")));
+    }));
+    if (!p.gallery.length) wrap.append(h("div", { class: "small" }, "No images yet."));
+  };
+  draw();
+  return h("div", {}, wrap, h("p", {}, h("button", { type: "button", onclick: async () => {
+    const files = await pickFiles("video/mp4,video/webm,image/*", true);
+    for (const f of files) {
+      const src = await importMedia(f, p.slug || slugify(p.name));
+      p.gallery.push({ type: mediaType(f.name), src, alt: `${p.name} — ${f.name.replace(/\.[^.]+$/, "")}` });
+    }
+    if (files.length) { markDirty(); draw(); }
+  } }, "Add images, GIFs or videos"), " ",
+    h("button", { type: "button", onclick: () => { p.gallery.push({ type: "text", title: "", text: "" }); markDirty(); draw(); } }, "Add text block")));
+}
+
+// For testing without a folder: window.__editorLoad(text) renders a content.js string.
+window.__editorLoad = (text) => { data = parseContent(text); render(); setStatus("Loaded for preview (no folder)", ""); };
+}
+</script>
+</body>
+</html>
