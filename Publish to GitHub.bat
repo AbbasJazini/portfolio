@@ -44,7 +44,7 @@ if errorlevel 1 (
 
 echo.
 echo   Done. The live site updates in about a minute:
-echo   https://davahakiin.github.io/portfolio/
+echo   https://abbasjazini.github.io/portfolio/
 
 :end
 del "%TEMP%\portfolio-changes.txt" 2>nul

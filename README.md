@@ -27,7 +27,7 @@ Recommended media: card video 1280×800 or 1280×720 MP4 (H.264, no sound, 5–1
 project page images about 2000–2400 px wide JPG/WebP.
 
 ## Live site
-https://davahakiin.github.io/portfolio/ (repository: https://github.com/Davahakiin/portfolio)
+https://abbasjazini.github.io/portfolio/ (repository: https://github.com/AbbasJazini/portfolio)
 
 To publish changes made with the editor, open a terminal in this folder and run:
 
