@@ -33,6 +33,17 @@ echo   These files changed:
 echo.
 type "%TEMP%\portfolio-changes.txt"
 echo.
+
+rem GitHub rejects files of 100 MB or more, and one rejected file would block every later publish.
+echo   Checking file sizes...
+powershell -NoProfile -Command "$big = @(Get-ChildItem -Recurse -File | Where-Object { $_.Length -ge 100MB }); foreach ($f in $big) { '    {0:N0} MB  {1}' -f ($f.Length / 1MB), $f.FullName }; if ($big.Count) { exit 1 }"
+if errorlevel 1 (
+  echo.
+  echo   Not published: the files above are over GitHub's 100 MB limit.
+  echo   Export smaller versions, choose them in the editor, delete the big files, then try again.
+  goto end
+)
+echo.
 set "ANSWER="
 set /p "ANSWER=  Publish these changes to the live site? Type Y and press Enter: "
 if /i not "%ANSWER%"=="Y" (

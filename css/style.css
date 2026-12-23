@@ -100,6 +100,15 @@ img, video { display: block; max-width: 100%; }
   font-weight: 500; white-space: nowrap; will-change: transform, opacity;
 }
 
+/* Teaser that follows the mouse over the centre card (script moves it with transform). */
+.hint {
+  position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  padding: 7px 14px; border-radius: 999px;
+  background: #eeece6; color: #141414; font-size: 15px; font-weight: 500;
+  opacity: 0; transition: opacity 0.18s ease-out;
+}
+.hint.is-on { opacity: 1; transition-duration: 0.28s; }
+
 /* Fallback (no WebGL): horizontal snap list */
 .fallback {
   position: absolute; inset: 0; display: flex; align-items: center; gap: 20px;
@@ -138,6 +147,41 @@ html[data-view="project"] .gallery > * { animation: rise 0.9s var(--ease) forwar
 .gallery > :nth-child(n+3) { animation-delay: 0.16s !important; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 .gallery img, .gallery video { width: 100%; height: auto; display: block; }
+/* Video controls: the sound button stays visible, the rest appears on hover, focus or pause. */
+.player { position: relative; }
+.player video { cursor: pointer; }
+.player-bar {
+  position: absolute; inset: auto 0 0 0; padding: 40px 14px 14px;
+  display: flex; align-items: center; gap: 10px; color: #fff; pointer-events: none;
+}
+.player-bar::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+}
+.player-bar > * { position: relative; z-index: 1; pointer-events: auto; }
+.player-bar::before, .player-bar > :not(.player-sound) { opacity: 0; transition: opacity 0.2s ease-out; }
+.player:hover .player-bar::before, .player:hover .player-bar > *,
+.player:focus-within .player-bar::before, .player:focus-within .player-bar > *,
+.player.is-paused .player-bar::before, .player.is-paused .player-bar > * { opacity: 1; }
+.player-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; height: 44px; padding: 0 11px; border: 0; border-radius: 999px;
+  background: rgba(20, 20, 20, 0.72); color: #fff; font-weight: 500; cursor: pointer; transition: background 0.2s;
+}
+.player-btn:hover { background: #000; }
+.player-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.player-sound { margin-left: auto; }
+.player:not(.is-loud) .player-sound { padding: 0 18px 0 14px; background: #fff; color: #141414; }
+.player:not(.is-loud) .player-sound:hover { background: #eeece6; }
+.player-time { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.player-seek {
+  -webkit-appearance: none; appearance: none; flex: 1; width: 0; height: 28px; margin: 0; background: none; cursor: pointer;
+}
+.player-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, #fff var(--p, 0%), rgba(255, 255, 255, 0.35) var(--p, 0%)); }
+.player-seek::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, #fff var(--p, 0%), rgba(255, 255, 255, 0.35) var(--p, 0%)); }
+.player-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; }
+.player-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+
 /* A text block between images */
 .gallery .text-block {
   margin: 0; padding: clamp(24px, 4vw, 48px); border-radius: 12px; background: #fff;
@@ -258,6 +302,8 @@ html.about-is-open .about-backdrop { opacity: 1; }
   :root { --gutter: max(16px, env(safe-area-inset-left, 0px)); --gutter-r: max(16px, env(safe-area-inset-right, 0px)); }
   .site-header { padding-top: max(16px, env(safe-area-inset-top, 0px)); }
   .gallery figure, .gallery .text-block { border-radius: 8px; }
+  .player-bar { padding: 32px 8px 8px; gap: 8px; }
+  .player-time { display: none; }
   .bar-name { min-width: 7em; padding: 0 6px; }
   .round-btn.project-close { width: 48px; height: 48px; }
   .about-inner { padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); }

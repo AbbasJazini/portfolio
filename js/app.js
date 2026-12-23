@@ -162,6 +162,68 @@
     return img;
   }
 
+  /* Project page video: starts muted (browsers only autoplay without sound) and offers sound,
+     pause and a seek bar. Turning sound on restarts the film and mutes the other videos. */
+  const ICON = {
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    pause: '<path d="M8.5 6v12M15.5 6v12"/>',
+    soundOn: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+    soundOff: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',
+  };
+  const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+  const clock = (t) => { const s = Math.floor(t || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+  function videoFigure(m, eager) {
+    const fig = document.createElement("figure");
+    fig.className = "player";
+    const v = mediaEl(m, eager);
+    const bar = document.createElement("div");
+    bar.className = "player-bar"; bar.dir = "ltr";
+    const button = (cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; return b; };
+    const playBtn = button("player-btn"), soundBtn = button("player-btn player-sound");
+    const seek = document.createElement("input");
+    seek.type = "range"; seek.min = 0; seek.max = 1000; seek.value = 0; seek.className = "player-seek";
+    seek.setAttribute("aria-label", "Seek");
+    const time = document.createElement("span"); time.className = "player-time";
+    bar.append(playBtn, seek, time);
+    if (m.sound !== false) bar.append(soundBtn);
+    fig.append(v, bar);
+
+    const paint = () => {
+      playBtn.innerHTML = icon(v.paused ? "play" : "pause");
+      playBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+      soundBtn.innerHTML = icon(v.muted ? "soundOff" : "soundOn") + (v.muted ? "<span>Play with sound</span>" : "");
+      soundBtn.setAttribute("aria-label", v.muted ? "Play with sound" : "Mute");
+      fig.classList.toggle("is-paused", v.paused);
+      fig.classList.toggle("is-loud", !v.muted);
+    };
+    const tick = () => {
+      const f = v.duration ? v.currentTime / v.duration : 0;
+      if (!seek.matches(":active")) seek.value = f * 1000;
+      seek.style.setProperty("--p", `${(seek.value / 10).toFixed(2)}%`);
+      seek.setAttribute("aria-valuetext", clock(v.currentTime));
+      time.textContent = `${clock(v.currentTime)} / ${clock(v.duration)}`;
+    };
+    const toggle = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+    const setSound = (on) => {
+      if (on) {
+        $$("video", gallery).forEach((o) => { if (o !== v) { o.muted = true; o.loop = true; } });
+        if (!fig.dataset.heard) { v.currentTime = 0; fig.dataset.heard = "1"; }
+      }
+      v.muted = !on; v.loop = !on;
+      if (on) v.play().catch(() => {});
+    };
+    playBtn.addEventListener("click", toggle);
+    soundBtn.addEventListener("click", () => setSound(v.muted));
+    v.addEventListener("click", () => (v.muted && m.sound !== false ? setSound(true) : toggle()));
+    seek.addEventListener("input", () => { if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; tick(); });
+    ["play", "pause", "volumechange"].forEach((n) => v.addEventListener(n, paint));
+    ["timeupdate", "loadedmetadata", "seeked"].forEach((n) => v.addEventListener(n, tick));
+    paint(); tick();
+    return fig;
+  }
+  const stopVideos = () => $$("video", gallery).forEach((v) => v.pause());
+
   function renderProject(i) {
     const p = PROJECTS[i];
     const prev = PROJECTS[mod(i - 1, N)], next = PROJECTS[mod(i + 1, N)];
@@ -185,6 +247,7 @@
     pf("prev").setAttribute("aria-label", `Previous project: ${prev.name}`);
     pf("next").href = `#${next.slug}`;
     pf("next").setAttribute("aria-label", `Next project: ${next.name}`);
+    stopVideos();
     gallery.replaceChildren(...p.gallery.map((m, k) => {
       if (m.type === "text") {
         const box = document.createElement("div");
@@ -195,6 +258,7 @@
         });
         return box;
       }
+      if (m.type === "video") return videoFigure(m, k < 2);
       const fig = document.createElement("figure");
       fig.append(mediaEl(m, k < 2));
       return fig;
@@ -225,6 +289,7 @@
       document.title = baseTitle;
       carousel?.pause(false);
       if (wasProject) {
+        stopVideos();
         $("#stage").focus({ preventScroll: true });
         setTimeout(() => { if (currentView === "home") gallery.replaceChildren(); }, 600);
       }
@@ -307,6 +372,27 @@
       shownIndex = i;
       live.textContent = i === 0 ? itemName(ITEMS[0]) : `${ITEMS[i].p.name}, project ${i} of ${N}`;
     }
+  }
+
+  /* ---------- Hover line ----------
+     A short teaser that follows the mouse over the centre card. It hints at what is inside and never
+     says "click". Projects whose page has a video with sound get a line about hearing it.
+     A project can set its own text with "hoverLine". */
+  const TEASERS = {
+    sound: {
+      en: ["You should hear this one", "The picture is only half of it", "It's better out loud"],
+      fa: ["این یکی شنیدنیه", "تصویر فقط نصف ماجراست", "با صدای بلند قشنگ‌تره"],
+    },
+    plain: {
+      en: ["There's more to this one", "It doesn't stop here"],
+      fa: ["داستانش ادامه داره", "تازه اولشه"],
+    },
+  };
+  function teaser(p) {
+    if (p.hoverLine && p.hoverLine.trim()) return p.hoverLine.trim();
+    const loud = p.gallery.some((m) => m.type === "video" && m.sound !== false);
+    const lines = TEASERS[loud ? "sound" : "plain"][isRTL(p.name) ? "fa" : "en"];
+    return lines[PROJECTS.indexOf(p) % lines.length];
   }
 
   /* ---------- Carousel ---------- */
@@ -652,14 +738,31 @@
     let pos = reduced ? 0 : -2.4, target = 0, vel = 0, intro = reduced ? 1 : 0;
     let dragging = false, downX = 0, downY = 0, lastX = 0, lastT = 0, moved = 0, pointerId = null;
     // Pointer position in -1..1 (y up) and its eased value; only active for a mouse over the stage.
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, inside: false };
+    const hint = { el: $("#hint"), x: 0, y: 0, on: false, card: null };
     stage.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       const r = stage.getBoundingClientRect();
+      mouse.px = e.clientX; mouse.py = e.clientY; mouse.inside = true;
       mouse.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
       mouse.ty = -(((e.clientY - r.top) / r.height) * 2 - 1);
     });
-    stage.addEventListener("pointerleave", () => { mouse.tx = 0; mouse.ty = 0; hovered = null; });
+    stage.addEventListener("pointerleave", () => { mouse.tx = 0; mouse.ty = 0; mouse.inside = false; hovered = null; });
+    function updateHint(dt) {
+      const on = !!hovered && hovered.kind === "project" && mouse.inside && !dragging && !paused
+        && Math.abs(hovered.offset) < 0.25 && Math.abs(speed) < 0.8;
+      if (on && hint.card !== hovered) { hint.card = hovered; hint.el.textContent = teaser(hovered.p); hint.w = hint.el.offsetWidth; }
+      if (on !== hint.on) {
+        hint.on = on;
+        hint.el.classList.toggle("is-on", on);
+        if (on) { hint.x = mouse.px; hint.y = mouse.py; }
+      }
+      if (!on) return;
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 14);
+      hint.x += (mouse.px - hint.x) * k; hint.y += (mouse.py - hint.y) * k;
+      const left = hint.x + 18 + hint.w > vw - 12 ? hint.x - 14 - hint.w : hint.x + 18;
+      hint.el.style.transform = `translate3d(${left.toFixed(1)}px, ${(hint.y + 20).toFixed(1)}px, 0)`;
+    }
     let wheelTimer = 0, paused = false, raf = 0, lastFrame = performance.now(), prevPos = pos, speed = 0;
     const nearest = (t) => Math.round(t);
     const go = (delta) => { target = nearest(target) + delta; };
@@ -749,6 +852,7 @@
         if (Math.abs(target - pos) < 0.0005) pos = target;
       }
       // Scroll speed (cards per second), smoothed; drives the RGB shift and the name reel.
+      const turned = pos !== prevPos;
       const rawSpeed = dt > 0 ? (pos - prevPos) / dt : 0;
       prevPos = pos;
       speed += (rawSpeed - speed) * Math.min(1, dt * 10);
@@ -766,6 +870,9 @@
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const c of cards) c.offset = mod(c.i - pos + M / 2, M) - M / 2; // wrap to [-M/2, M/2)
+      // Cards can move under a still mouse (wheel, arrow keys), so look again at what is under it.
+      if (turned && mouse.inside && !dragging) hovered = pick(mouse.px, mouse.py);
+      updateHint(dt);
       const order = cards.slice().sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset)); // far ones first
       for (const c of order) {
         const ao = Math.abs(c.offset);

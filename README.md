@@ -5,7 +5,7 @@ Plain static site: no build step, no server code, no external libraries (the 3D 
 ## Run it on your computer
 Open a terminal in this folder and run:
 
-    python -m http.server 47321 --bind 127.0.0.1
+    python admin/serve.py
 
 - Site: http://127.0.0.1:47321
 - Editor: http://127.0.0.1:47321/admin/

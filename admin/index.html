@@ -127,6 +127,7 @@ async function mediaUrl(path) {
 // Copy a file the user picked into assets/projects/<slug>/ and return its site-relative path.
 async function importMedia(file, slug) {
   const folder = slug === "profile" || slug === "cv" ? `assets/${slug}` : `assets/projects/${slug}`;
+  if (file.size > 100 * 1024 * 1024) alert(`“${file.name}” is ${Math.round(file.size / 1048576)} MB. It will play in the local preview, but GitHub refuses files over 100 MB, so the site cannot be published with it. Export a smaller version.`);
   // Never overwrite a different file: add -2, -3 ... until the name is free (or is this same file).
   const name = safeName(file.name), dot = name.lastIndexOf(".");
   const base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
@@ -343,6 +344,7 @@ function projectCard(p, i, open, redraw) {
       field("Your role", p, "role"),
       field("Client / agency", p, "client"),
       field("Client website", p, "clientUrl"),
+      field("Line shown when the mouse is over the card (empty = automatic)", p, "hoverLine", { full: true }),
       field("“View” link (live project)", p, "viewUrl"),
       (() => {
         const id = "f" + (++uid);
@@ -385,6 +387,14 @@ function cardMedia(p, redraw, i) {
   return box;
 }
 
+// Untick for films without audio: hides the sound button and the "hear it" line on the card.
+function soundToggle(g) {
+  const cb = h("input", { type: "checkbox", style: "width:auto;margin:0 8px 0 0" });
+  cb.checked = g.sound !== false;
+  cb.onchange = () => { if (cb.checked) delete g.sound; else g.sound = false; markDirty(); };
+  return h("label", { style: "display:flex;align-items:center;color:var(--ink);margin:6px 0 0" }, cb, "This video has sound");
+}
+
 function galleryEditor(p) {
   const wrap = h("div", { class: "gallery" });
   const draw = () => {
@@ -407,7 +417,7 @@ function galleryEditor(p) {
       alt.value = g.alt || ""; alt.oninput = () => { g.alt = alt.value; markDirty(); };
       const mv = (d) => { const j = k + d; if (j < 0 || j >= p.gallery.length) return; [p.gallery[k], p.gallery[j]] = [p.gallery[j], p.gallery[k]]; markDirty(); draw(); };
       return h("div", { class: "gitem" }, t,
-        h("div", {}, alt, h("div", { class: "small" }, `${g.type}: ${g.src}`)),
+        h("div", {}, alt, h("div", { class: "small" }, `${g.type}: ${g.src}`), g.type === "video" ? soundToggle(g) : null),
         h("div", { class: "bar" },
           h("button", { type: "button", "aria-label": "Move up", onclick: () => mv(-1) }, "↑"),
           h("button", { type: "button", "aria-label": "Move down", onclick: () => mv(1) }, "↓"),

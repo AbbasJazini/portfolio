@@ -21,7 +21,7 @@ echo.
 rem Open the editor in Chrome (or Edge, or the default browser) after the server has started.
 start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; $u='http://127.0.0.1:47321/admin/'; try { Start-Process chrome $u -ErrorAction Stop } catch { try { Start-Process msedge $u -ErrorAction Stop } catch { Start-Process $u } }"
 
-python -m http.server 47321 --bind 127.0.0.1
+python admin\serve.py
 if errorlevel 1 (
   echo.
   echo The server could not start. Port 47321 may already be in use - the editor may already be running.
