@@ -144,7 +144,7 @@ html[data-view="project"] .gallery > * { animation: rise 0.9s var(--ease) forwar
   opacity: 0; transform: translateY(30px);
 }
 .text-block h2 { margin: 0 0 12px; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; }
-.text-block p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; max-width: 42em; color: #2b2b2a; }
+.text-block p { white-space: pre-line; margin: 0 0 12px; font-size: 17px; line-height: 1.6; max-width: 42em; color: #2b2b2a; }
 .text-block p:last-child { margin-bottom: 0; }
 
 .project-info {
@@ -160,7 +160,7 @@ html[data-view="project"] .gallery > * { animation: rise 0.9s var(--ease) forwar
 .info-meta dd { margin: 0; text-align: end; }
 .info-meta a { text-decoration: none; }
 .info-meta a[href]:hover { text-decoration: underline; }
-.info-text p { margin: 0 0 12px; font-size: 16px; line-height: 1.6; color: #2b2b2a; }
+.info-text p { white-space: pre-line; margin: 0 0 12px; font-size: 16px; line-height: 1.6; color: #2b2b2a; }
 .info-text:empty { display: none; }
 .project-info .view-link { margin-top: 10px; }
 

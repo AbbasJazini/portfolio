@@ -85,7 +85,19 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
 
 const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-") || "project";
 const mediaType = (name) => /\.(mp4|webm|mov)$/i.test(name) ? "video" : "image";
-const safeName = (name) => name.replace(/[^\w.-]+/g, "-").toLowerCase();
+// Web-safe file name. Letters outside a-z (Persian, for example) are dropped, so fall back to "file".
+function safeName(name) {
+  const dot = name.lastIndexOf(".");
+  const clean = (s) => s.toLowerCase().replace(/[^a-z0-9_]+/g, "-").replace(/^-+|-+$/g, "");
+  const base = clean(dot > 0 ? name.slice(0, dot) : name) || "file";
+  const ext = dot > 0 ? clean(name.slice(dot + 1)) : "";
+  return ext ? base + "." + ext : base;
+}
+async function sameContent(a, b) {
+  if (a.size !== b.size) return false;
+  const [x, y] = (await Promise.all([a.arrayBuffer(), b.arrayBuffer()])).map((buf) => new Uint8Array(buf));
+  return x.every((v, i) => v === y[i]);
+}
 
 /* ---------- Files ---------- */
 async function getDir(path, create = false) {
@@ -115,7 +127,17 @@ async function mediaUrl(path) {
 // Copy a file the user picked into assets/projects/<slug>/ and return its site-relative path.
 async function importMedia(file, slug) {
   const folder = slug === "profile" || slug === "cv" ? `assets/${slug}` : `assets/projects/${slug}`;
-  const path = `${folder}/${safeName(file.name)}`;
+  // Never overwrite a different file: add -2, -3 ... until the name is free (or is this same file).
+  const name = safeName(file.name), dot = name.lastIndexOf(".");
+  const base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
+  let path = `${folder}/${name}`;
+  for (let n = 2; ; n++) {
+    let existing = null;
+    try { existing = await getFile(path); } catch (err) { if (err.name !== "NotFoundError") throw err; }
+    if (!existing) break;
+    if (await sameContent(existing, file)) return path;
+    path = `${folder}/${base}-${n}${ext}`;
+  }
   await writeFile(path, file);
   urlCache.delete(path);
   return path;
