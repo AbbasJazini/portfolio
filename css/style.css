@@ -153,6 +153,7 @@ html[data-view="project"] .project {
 }
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); }
 .gallery > * { grid-column: 1 / -1; }
+.gallery > .tile { grid-column: auto; border-radius: 12px; }
 /* Tall videos: two next to each other, or one centred, and never taller than the screen. */
 .gallery > .is-portrait {
   grid-column: auto; justify-self: center;
@@ -387,7 +388,7 @@ html.about-is-open .about-backdrop { opacity: 1; }
   .project[data-layout="square"] .info-meta, .project[data-layout="mixed"] .info-meta { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 640px) {
-  .gallery > .is-portrait { grid-column: 1 / -1; }
+  .gallery > .is-portrait, .gallery > .tile { grid-column: 1 / -1; }
   .tile { border-radius: 3px; }
   .lb-bar { flex-wrap: wrap; }
   .lb-info { flex-basis: 100%; }

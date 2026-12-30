@@ -379,12 +379,20 @@
   }
 
   let gridWatcher = null;
+  const viewerItems = (p) => p.gallery.filter((m) => (isGrid(p) ? m.type !== "text" : m.still));
   function renderGallery(p) {
     gridWatcher?.disconnect(); gridWatcher = null; tileObserver.disconnect();
     const layout = isGrid(p) ? p.layout : "page";
     projectEl.dataset.layout = layout;
-    if (layout === "page") { gallery.replaceChildren(...p.gallery.map(pageItem)); pairPortraits(); return; }
-    const items = p.gallery.filter((m) => m.type !== "text");
+    if (layout === "page") { 
+      const stills = viewerItems(p); // small pictures, two in a row, that open in the viewer
+      gallery.replaceChildren(...p.gallery.map((m) => {
+        if (!m.still) return pageItem(m);
+        const b = tileEl(m, stills.indexOf(m), stills); b.style.aspectRatio = m.ratio || 1.7778; return b;
+      }));
+      pairPortraits(); return;
+    }
+    const items = viewerItems(p);
     const tiles = items.map((m, k) => tileEl(m, k, items));
     const grid = document.createElement("div");
     grid.className = `tiles tiles-${layout}`;
@@ -1188,7 +1196,7 @@
     const i = PROJECTS.findIndex((p) => `#${p.slug}` === pf("name").dataset.slug);
     if (i < 0) return;
     if (openTile >= 0) { // keep the viewer open on the same piece
-      lbItems = PROJECTS[i].gallery.filter((m) => m.type !== "text");
+      lbItems = viewerItems(PROJECTS[i]);
       renderProject(i, true); showInLightbox(openTile);
     } else renderProject(i, true);
     projectEl.scrollTop = scroll;

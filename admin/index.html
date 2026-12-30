@@ -164,7 +164,7 @@ const WORDS = {
     itemTitle: "عنوان", itemText: "توضیح یا اسم همکاران", itemLink: "لینک (اختیاری)", sound: "صدا دارد", textTitle: "عنوان متن", textBody: "متن", textPic: "متن", up: "بالاتر", down: "پایین‌تر",
     info: "مشخصات", name: "اسم پروژه", type: "نوع کار", role: "نقش شما", client: "کارفرما", desc: "توضیح", descNote: "بین پاراگراف‌ها یک خط خالی بگذارید.", viewUrl: "لینک دکمهٔ View project", showBtn: "دکمهٔ View project دیده شود", more: "تنظیمات بیشتر", clientUrl: "سایت کارفرما", hover: "جملهٔ روی کارت هنگام رفتن موس (خالی = خودکار)", slug: "نشانی صفحه (حروف انگلیسی و خط تیره)", slugBad: "این نشانی خالی یا تکراری است.", delProj: "حذف این اسلاید",
     deleted: "حذف شد.", undo: "برگردان", uploading: "در حال خواندن", waiting: "در نوبت", working: "در حال آماده‌سازی", mb: "مگابایت", added: "اضافه شد", failed: "اضافه نشد", badType: "این نوع فایل پشتیبانی نمی‌شود.", tooBig: "ویدیو برای انتشار سنگین است و FFmpeg پیدا نشد.",
-    saveFail: "ذخیره نشد", changed: "محتوا جای دیگری عوض شده است. اگر ذخیره کنید، آن تغییر از بین می‌رود.", overwrite: "با این حال ذخیره کن", waitJobs: "صبر کنید فایل‌ها آماده شوند، بعد ذخیره کنید.", savedToast: "ذخیره شد. برای انتشار، Publish to GitHub.bat را باز کنید.",
+    saveFail: "ذخیره نشد", merged: "ذخیره شد. تغییراتی هم که جای دیگری داده شده بود، ماند.", waitJobs: "صبر کنید فایل‌ها آماده شوند، بعد ذخیره کنید.", savedToast: "ذخیره شد. برای انتشار، Publish to GitHub.bat را باز کنید.",
     meCard: "کارت اول", meCardN: "اولین کارت صفحهٔ اول.", yourName: "اسم", job: "عنوان شغلی", small: "برچسب کوچک", avail: "وضعیت همکاری (خالی = مخفی)", tag: "معرفی یک‌خطی", btnText: "متن دکمه", photo: "عکس (اختیاری)", pickPhoto: "انتخاب عکس",
     aboutP: "متن معرفی", heading: "تیتر", paras: "پاراگراف‌ها", caps: "مهارت‌ها (هر خط یکی)", exp: "سابقهٔ کار", edu: "تحصیلات", awards: "جوایز", place: "محل", years: "سال", degree: "مدرک", school: "دانشگاه", award: "جایزه", count: "تعداد", addRow: "افزودن", contact: "ارتباط", email: "ایمیل", ctaText: "جملهٔ دعوت به همکاری", ctaBtn: "متن دکمه", ctaUrl: "لینک دکمه", links: "لینک‌ها", linkName: "اسم", linkUrl: "نشانی", cv: "فایل رزومه (PDF)", pickPdf: "انتخاب PDF",
   },
@@ -181,7 +181,7 @@ const WORDS = {
     itemTitle: "Title", itemText: "Description or credits", itemLink: "Link (optional)", sound: "Has sound", textTitle: "Text heading", textBody: "Text", textPic: "Text", up: "Move up", down: "Move down",
     info: "Details", name: "Project name", type: "Type of work", role: "Your role", client: "Client", desc: "Description", descNote: "Leave an empty line between paragraphs.", viewUrl: "View project link", showBtn: "Show the View project button", more: "More settings", clientUrl: "Client website", hover: "Line shown when the mouse is over the card (empty = automatic)", slug: "Page address (English letters and dashes)", slugBad: "This address is empty or already used.", delProj: "Delete this slide",
     deleted: "Deleted.", undo: "Undo", uploading: "Reading", waiting: "Waiting", working: "Preparing", mb: "MB", added: "Added", failed: "Not added", badType: "This file type is not supported.", tooBig: "The video is too heavy to publish and FFmpeg was not found.",
-    saveFail: "Not saved", changed: "The content was changed somewhere else. Saving now would replace that change.", overwrite: "Save anyway", waitJobs: "Wait for the files to be ready, then save.", savedToast: "Saved. To publish, open Publish to GitHub.bat.",
+    saveFail: "Not saved", merged: "Saved. Changes made elsewhere were kept too.", waitJobs: "Wait for the files to be ready, then save.", savedToast: "Saved. To publish, open Publish to GitHub.bat.",
     meCard: "First card", meCardN: "The first card on the home page.", yourName: "Name", job: "Job title", small: "Small label", avail: "Availability (empty = hidden)", tag: "One-line intro", btnText: "Button text", photo: "Photo (optional)", pickPhoto: "Choose photo",
     aboutP: "About text", heading: "Heading", paras: "Paragraphs", caps: "Skills (one per line)", exp: "Experience", edu: "Education", awards: "Awards", place: "Company", years: "Years", degree: "Degree", school: "School", award: "Award", count: "Count", addRow: "Add", contact: "Contact", email: "Email", ctaText: "Invitation line", ctaBtn: "Button text", ctaUrl: "Button link", links: "Links", linkName: "Name", linkUrl: "Address", cv: "CV file (PDF)", pickPdf: "Choose PDF",
   },
@@ -222,7 +222,7 @@ async function load() {
   try {
     const r = await call("/api/content");
     const w = {}; new Function("window", r.text)(w);
-    data = w.SITE_CONTENT; version = r.version; hasFfmpeg = r.ffmpeg;
+    data = w.SITE_CONTENT; base = structuredClone(data); version = r.version; hasFfmpeg = r.ffmpeg;
     data.intro ||= {}; for (const k of ["experience", "education", "awards", "links", "capabilities", "paragraphs"]) data.about[k] ||= [];
     data.about.cta ||= {};
     dirty = false; current = data.projects.length ? 0 : "me";
@@ -235,13 +235,39 @@ const serialize = (o) => `/*
   card.type / gallery type: "video" (mp4) or "image" (jpg, png, webp, svg).
   fa: the Persian version of the texts beside it; anything missing there shows the English text.
   project.layout: "page", "square" (Instagram-like grid) or "mixed" (tiles of different shapes).
+  gallery item.still: true shows a picture at half width; a click opens it large.
   project.hidden: true keeps a project in the editor but off the site.
 */
 window.SITE_CONTENT = ${JSON.stringify(o, null, 2)};
 `;
 const slugOk = (p) => /^[a-z0-9][a-z0-9-]*$/.test(p.slug) && data.projects.filter((x) => x.slug === p.slug).length === 1;
-let saving = false;
-async function save(force) {
+// When the file changed elsewhere since this page loaded, both sets of edits are kept.
+// Only a value changed in both places is decided: the one typed here wins.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const keyOf = (x) => x && typeof x === "object" && (x.slug || x.src);
+const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+function merge(was, mine, theirs) {
+  if (same(mine, was)) return theirs;
+  if (same(theirs, was) || same(mine, theirs)) return mine;
+  if (isObj(mine) && isObj(theirs)) {
+    const out = {}, old = isObj(was) ? was : {};
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) { const v = merge(old[k], mine[k], theirs[k]); if (v !== undefined) out[k] = v; }
+    return out;
+  }
+  if ([mine, theirs, was].every((l) => Array.isArray(l) && l.every(keyOf))) {
+    const find = (l, x) => l.find((y) => keyOf(y) === keyOf(x));
+    const out = mine.filter((x) => find(theirs, x) || !find(was, x) || !same(x, find(was, x))).map((x) => (find(theirs, x) ? merge(find(was, x), x, find(theirs, x)) : x));
+    theirs.forEach((x, i) => { // added elsewhere: goes after the piece it follows there
+      if (find(was, x) || find(mine, x)) return;
+      const before = i ? out.findIndex((y) => keyOf(y) === keyOf(theirs[i - 1])) : -1;
+      out.splice(i && before < 0 ? out.length : before + 1, 0, x);
+    });
+    return out;
+  }
+  return mine;
+}
+let saving = false, base = null;
+async function save(again) {
   if (!data || saving) return;
   if (busy) { toast(t("waitJobs")); return; }
   const bad = data.projects.findIndex((p) => !slugOk(p));
@@ -249,14 +275,21 @@ async function save(force) {
   saving = true; setState("", t("saving")); $("#save").disabled = true;
   const at = edits;
   try {
-    if (force === true) version = (await call("/api/content")).version;
-    version = (await call(`/api/content?version=${version}`, { method: "PUT", body: serialize(data) })).version;
+    if (again === true) {
+      const now = await call("/api/content"), w = {}; new Function("window", now.text)(w);
+      const theirs = w.SITE_CONTENT, slug = data.projects[current]?.slug;
+      data = merge(base, data, theirs); base = structuredClone(theirs); version = now.version;
+      if (current !== "me") { const i = data.projects.findIndex((p) => p.slug === slug); current = i < 0 ? 0 : i; }
+      draw();
+    }
+    const sent = structuredClone(data);
+    version = (await call(`/api/content?version=${version}`, { method: "PUT", body: serialize(sent) })).version; base = sent;
     if (at === edits) { dirty = false; setState("", t("saved")); } else touch();
-    toast(t("savedToast"));
+    toast(t(again === true ? "merged" : "savedToast"));
   } catch (err) {
     dirty = true; $("#save").disabled = false; setState("bad", t("saveFail"));
-    if (err.message === "changed") toast(t("changed"), t("overwrite"), () => save(true), 0);
-    else toast(`${t("saveFail")}: ${err.message}`);
+    if (err.message === "changed" && again !== true) { saving = false; return save(true); }
+    toast(`${t("saveFail")}: ${err.message}`);
   } finally { saving = false; }
 }
 

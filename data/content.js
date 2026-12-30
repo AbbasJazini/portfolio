@@ -4,6 +4,7 @@
   card.type / gallery type: "video" (mp4) or "image" (jpg, png, webp, svg).
   fa: the Persian version of the texts beside it; anything missing there shows the English text.
   project.layout: "page", "square" (Instagram-like grid) or "mixed" (tiles of different shapes).
+  gallery item.still: true shows a picture at half width; a click opens it large.
   project.hidden: true keeps a project in the editor but off the site.
 */
 window.SITE_CONTENT = {
@@ -192,6 +193,66 @@ window.SITE_CONTENT = {
           "fa": {
             "alt": "فیلم کامل سفر اشتراکی اسنپ"
           }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-1.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "Checking the shared ride price on the street",
+          "fa": {
+            "alt": "دیدن قیمت سفر اشتراکی کنار خیابان"
+          }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-2.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "Choosing shared ride in the app",
+          "fa": {
+            "alt": "انتخاب سفر اشتراکی در اپ"
+          }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-3.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "Two passengers matched",
+          "fa": {
+            "alt": "پیدا شدن هم‌سفر"
+          }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-4.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "The route with two destinations",
+          "fa": {
+            "alt": "مسیر سفر با دو مقصد"
+          }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-5.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "A crowded back seat",
+          "fa": {
+            "alt": "صندلی عقب شلوغ"
+          }
+        },
+        {
+          "type": "image",
+          "src": "assets/projects/snapp-shared-ride/still-6.jpg",
+          "ratio": 1.7778,
+          "still": true,
+          "alt": "On the way with the driver",
+          "fa": {
+            "alt": "در راه، همراه راننده"
+          }
         }
       ],
       "fa": {
@@ -297,7 +358,7 @@ window.SITE_CONTENT = {
     },
     {
       "slug": "snapp-market-campaigns",
-      "name": "Snapp! Market Campaigns",
+      "name": "Snapp Market Campaigns",
       "type": "App campaign films · 2 films",
       "role": "Motion design",
       "client": "Snapp! Market",
@@ -442,9 +503,9 @@ window.SITE_CONTENT = {
         "A collection of logo animations for brands, festivals, broadcasters and events. Open any of them to watch it with sound."
       ],
       "card": {
-        "type": "image",
-        "src": "assets/projects/logo-motion/cover.jpg",
-        "mobileSrc": "assets/projects/logo-motion/cover-mobile.jpg"
+        "type": "video",
+        "src": "assets/projects/logo-motion/card.mp4",
+        "poster": "assets/projects/logo-motion/card-poster.jpg"
       },
       "gallery": [
         {
@@ -705,19 +766,6 @@ window.SITE_CONTENT = {
           "ratio": 0.5625,
           "fa": {
             "title": "بیشترین تخفیف سال",
-            "text": "استوری"
-          }
-        },
-        {
-          "type": "video",
-          "src": "assets/projects/snapp-market/story-pay.mp4",
-          "poster": "assets/projects/snapp-market/story-pay.jpg",
-          "preview": "assets/projects/snapp-market/story-pay-preview.mp4",
-          "title": "Pay in four",
-          "text": "Story",
-          "ratio": 0.5625,
-          "fa": {
-            "title": "پرداخت چهارقسطه",
             "text": "استوری"
           }
         }
