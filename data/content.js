@@ -18,13 +18,13 @@ window.SITE_CONTENT = {
   },
   "intro": {
     "label": "About me",
-    "tagline": "Motion designer since 2019: logo animation, explainers, advertising and broadcast motion graphics.",
+    "tagline": "Motion for brands and TV since 2019, from logo animation to commercials.",
     "availability": "Available for freelance projects",
     "button": "Read my CV",
     "photo": "",
     "fa": {
       "label": "درباره من",
-      "tagline": "از سال ۱۳۹۸ موشن‌دیزاینرم: لوگوموشن، ویدیوی توضیحی، تیزر تبلیغاتی و موشن تلویزیونی.",
+      "tagline": "از سال ۹۸ موشن می‌سازم؛ از لوگوموشن و تیزر تبلیغاتی گرفته تا موشن‌های تلویزیونی.",
       "availability": "آماده همکاری پروژه‌ای",
       "button": "رزومه من"
     }
@@ -32,9 +32,9 @@ window.SITE_CONTENT = {
   "about": {
     "heading": "Motion designer, based in Tehran.",
     "paragraphs": [
-      "I'm Abbas Jazini, a motion designer. Since 2019 I have worked as a freelancer with studios, companies and organizations, focusing on motion graphics: logo animation, explainer and advertising films, and motion packages for TV programmes and events.",
-      "Beyond animation, I write scripts and direct motion projects and manage them from idea to delivery. I also bring experience in video, photography and editing, and have used AI tools for image, video and sound on some projects.",
-      "From 2023 to 2025 I worked full time at Kamrad Pajoohan Pars, where I also designed user interfaces and produced the motion and video content the company's products needed."
+      "I'm Abbas Jazini, a motion designer. Since 2019 I've worked with studios, companies and organizations, mostly on logo animation, explainers, advertising films and motion packages for TV programmes and events.",
+      "I do more than animate. I write scripts, direct, and take projects from the first idea to delivery. I also shoot video, take photos and edit, and that experience helps my motion work a lot.",
+      "These days AI is part of how I work too, and I use its tools and agents in my projects. I try to learn something new every day and keep building my skills."
     ],
     "experience": [
       {
@@ -148,9 +148,9 @@ window.SITE_CONTENT = {
     "fa": {
       "heading": "موشن‌دیزاینر، ساکن تهران.",
       "paragraphs": [
-        "عباس جزینی هستم، موشن‌دیزاینر. از سال ۱۳۹۸ به‌صورت آزاد با استودیوها، شرکت‌ها و سازمان‌ها کار کرده‌ام و تمرکزم روی موشن‌گرافیک است: لوگوموشن، ویدیوی توضیحی و تبلیغاتی، و پکیج موشن برای برنامه‌های تلویزیونی و رویدادها.",
-        "کنار انیمیت، سناریو می‌نویسم، پروژه‌های موشن را کارگردانی می‌کنم و از ایده تا تحویل جلو می‌برم. تجربه فیلم‌برداری، عکاسی و تدوین هم دارم و در بعضی پروژه‌ها از ابزارهای هوش مصنوعی برای تصویر، ویدیو و صدا استفاده کرده‌ام.",
-        "از ۱۴۰۲ تا ۱۴۰۴ تمام‌وقت در کامراد پژوهان پارس بودم. آنجا رابط کاربری هم طراحی می‌کردم و محتوای موشن و ویدیویی محصولات شرکت را می‌ساختم."
+        "عباس جزینی‌ام، موشن‌دیزاینر. از سال ۹۸ با استودیوها، شرکت‌ها و سازمان‌های مختلف کار می‌کنم. بیشتر لوگوموشن، ویدیوی توضیحی و تیزر تبلیغاتی می‌سازم و برای برنامه‌های تلویزیونی و رویدادها هم پکیج موشن طراحی می‌کنم.",
+        "ولی کارم فقط انیمیت نیست؛ سناریو هم می‌نویسم، کارگردانی می‌کنم و پروژه رو از ایده تا تحویل جلو می‌برم. فیلم‌برداری، عکاسی و تدوین هم بلدم که توی موشن خیلی به کارم میاد.",
+        "این روزها توی پروژه‌هام از هوش مصنوعی و ایجنت‌هاش هم استفاده می‌کنم. سعی می‌کنم هر روز یه چیز تازه یاد بگیرم و مهارت‌هام رو بیشتر کنم."
       ],
       "capabilities": [
         "لوگوموشن",
@@ -159,8 +159,11 @@ window.SITE_CONTENT = {
         "پکیج تلویزیونی و رویداد",
         "سناریو و کارگردانی",
         "تدوین ویدیو",
-        "افترافکت · پریمیر",
-        "ایلوستریتور · فتوشاپ · بلندر"
+        "افترافکت",
+        "پریمیر",
+        "ایلوستریتور",
+        "فتوشاپ",
+        "بلندر"
       ]
     }
   },
