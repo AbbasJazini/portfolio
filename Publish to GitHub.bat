@@ -67,7 +67,7 @@ if errorlevel 1 (
 
 echo.
 echo   Done. The live site updates in a few minutes:
-echo   https://abbasjazini.a-jazini1997.workers.dev/
+echo   https://portfolio.abbas-jazini.workers.dev/
 
 :end
 del "%TEMP%\portfolio-changes.txt" 2>nul

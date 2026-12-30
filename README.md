@@ -29,7 +29,7 @@ Double-click `Open Editor.bat`. The editor (Persian or English) opens in the bro
 You can also edit `data/content.js` by hand in any text editor.
 
 ## Live site
-https://abbasjazini.a-jazini1997.workers.dev/ (repository: https://github.com/AbbasJazini/portfolio)
+https://portfolio.abbas-jazini.workers.dev/ (repository: https://github.com/AbbasJazini/portfolio)
 
 To publish changes made with the editor, open a terminal in this folder and run:
 

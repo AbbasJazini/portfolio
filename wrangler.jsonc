@@ -1,6 +1,6 @@
 {
   // Cloudflare settings. "dist" is made by the build command set in the Cloudflare dashboard.
-  "name": "abbasjazini",
+  "name": "portfolio",
   "main": "cloudflare/video.js",
   "compatibility_date": "2026-12-30",
   "assets": {
