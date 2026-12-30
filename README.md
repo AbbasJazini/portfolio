@@ -29,7 +29,7 @@ Double-click `Open Editor.bat`. The editor (Persian or English) opens in the bro
 You can also edit `data/content.js` by hand in any text editor.
 
 ## Live site
-https://abbasjazini.github.io/portfolio/ (repository: https://github.com/AbbasJazini/portfolio)
+https://abbasjazini.a-jazini1997.workers.dev/ (repository: https://github.com/AbbasJazini/portfolio)
 
 To publish changes made with the editor, open a terminal in this folder and run:
 
@@ -37,7 +37,7 @@ To publish changes made with the editor, open a terminal in this folder and run:
     git commit -m "Update content"
     git push
 
-GitHub Pages updates the live site about a minute later.
+Cloudflare then builds and publishes the site by itself (settings: `wrangler.jsonc`; `cloudflare/video.js` lets iPhones and Safari play the videos).
 
 ## Put it online (GitHub Pages, free)
 1. Create a repository on github.com (for example `portfolio`).

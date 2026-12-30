@@ -88,7 +88,7 @@
   });
 
   const A = SITE.about;
-  ["#about-text", "#experience", "#education", "#caps", "#awards"].forEach((id) => $(id).replaceChildren());
+  ["#about-text", "#experience", "#education", "#caps", "#awards", "#cta-more"].forEach((id) => $(id).replaceChildren());
   $$("#about-links > a").forEach((el) => el.remove());
   $("#about-title").textContent = A.heading;
   A.paragraphs.forEach((text) => { const p = document.createElement("p"); p.textContent = text; $("#about-text").append(p); });
@@ -121,11 +121,15 @@
   $("#cta-text").textContent = A.cta.text;
   const ctaBtn = $("#cta-btn"); ctaBtn.textContent = A.cta.buttonLabel; ctaBtn.href = A.cta.url;
   const linksRow = $("#about-links");
-  A.links.slice().reverse().forEach((l) => {
+  // Telegram and Instagram are buttons next to the email button; other links stay in the row below.
+  const isChat = (l) => /^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i.test(l.url || "");
+  const linkEl = (l) => {
     const a = document.createElement("a");
     a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label;
-    linksRow.prepend(a);
-  });
+    return a;
+  };
+  A.links.filter(isChat).forEach((l) => { const a = linkEl(l); a.className = "pill-btn alt"; $("#cta-more").append(a); });
+  A.links.filter((l) => !isChat(l)).reverse().forEach((l) => linksRow.prepend(linkEl(l)));
   if (A.cvFile) {
     const a = document.createElement("a");
     a.href = A.cvFile; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("cvFile");

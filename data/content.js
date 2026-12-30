@@ -130,6 +130,13 @@ window.SITE_CONTENT = {
         }
       },
       {
+        "label": "Telegram",
+        "url": "https://t.me/Abbasjazini",
+        "fa": {
+          "label": "تلگرام"
+        }
+      },
+      {
         "label": "Instagram",
         "url": "https://www.instagram.com/abbasjazini.1997/",
         "fa": {
