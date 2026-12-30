@@ -294,6 +294,17 @@ window.SITE_CONTENT = {
           "fa": {
             "alt": "آرم استیشن جشنواره فیلم مقاومت"
           }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/resistance-film-festival/outputs.mp4",
+          "poster": "assets/projects/resistance-film-festival/outputs.jpg",
+          "ratio": 1.7778,
+          "alt": "Four more pieces: 19th festival intro, stage wall, phoenix loop and logo corner",
+          "fa": {
+            "alt": "چهار خروجی دیگر: اینتروی دوره نوزدهم، دیوار صحنه، لوپ ققنوس و لوگو کرنر"
+          },
+          "sound": false
         }
       ],
       "fa": {
