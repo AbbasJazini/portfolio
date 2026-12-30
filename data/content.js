@@ -300,11 +300,11 @@ window.SITE_CONTENT = {
           "src": "assets/projects/resistance-film-festival/outputs.mp4",
           "poster": "assets/projects/resistance-film-festival/outputs.jpg",
           "ratio": 1.7778,
+          "sound": false,
           "alt": "Four more pieces: 19th festival intro, stage wall, phoenix loop and logo corner",
           "fa": {
             "alt": "چهار خروجی دیگر: اینتروی دوره نوزدهم، دیوار صحنه، لوپ ققنوس و لوگو کرنر"
-          },
-          "sound": false
+          }
         }
       ],
       "fa": {
@@ -315,6 +315,88 @@ window.SITE_CONTENT = {
         "description": [
           "آرم استیشن جشنواره بین‌المللی فیلم مقاومت.",
           "غنچه‌ای طلایی باز می‌شود و نوار فیلمی از دلش بیرون می‌آید؛ از میان جنگل سرو می‌گذرد، به نور تبدیل می‌شود و در نشان جشنواره آرام می‌گیرد."
+        ]
+      }
+    },
+    {
+      "slug": "iran-e-jan",
+      "name": "Iran-e Jan",
+      "type": "Event motion package",
+      "role": "Motion design",
+      "client": "National event “Iran-e Jan”",
+      "clientUrl": "",
+      "viewUrl": "https://www.instagram.com/abbasjazini.1997/reel/DQw2bQTDfjN/",
+      "showViewButton": true,
+      "description": [
+        "A complete motion graphics package for “Iran-e Jan”, a national event of Iran’s state broadcaster.",
+        "Each edition of the event is devoted to one province. For a week, national TV and radio turn to its culture, history, nature and economy, and to the people who live there.",
+        "The package was built once and then adapted province by province: logo motion, province intro, lower thirds, logo corner, programme schedule and bumpers."
+      ],
+      "card": {
+        "type": "image",
+        "src": "assets/projects/iran-e-jan/cover.jpg",
+        "mobileSrc": "assets/projects/iran-e-jan/cover-mobile.jpg"
+      },
+      "gallery": [
+        {
+          "type": "video",
+          "src": "assets/projects/iran-e-jan/logo-motion.mp4",
+          "poster": "assets/projects/iran-e-jan/logo-motion.jpg",
+          "ratio": 1.7778,
+          "alt": "Iran-e Jan logo motion",
+          "fa": {
+            "alt": "لوگوموشن ایرانِ جان"
+          }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/iran-e-jan/bushehr-package.mp4",
+          "poster": "assets/projects/iran-e-jan/bushehr-package.jpg",
+          "ratio": 1.7778,
+          "sound": false,
+          "alt": "Eight pieces of the Bushehr package playing around the Iran-e Jan logo",
+          "fa": {
+            "alt": "هشت قطعه از پکیج بوشهر دور لوگوی ایرانِ جان"
+          }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/iran-e-jan/provinces.mp4",
+          "poster": "assets/projects/iran-e-jan/provinces.jpg",
+          "ratio": 1.7778,
+          "alt": "Twelve province logos changing on the beat",
+          "fa": {
+            "alt": "لوگوی دوازده استان که با ضرب موسیقی عوض می‌شوند"
+          }
+        },
+        {
+          "type": "text",
+          "title": "One package, eight pieces",
+          "text": "The Bushehr edition at a glance, around the main Iran-e Jan logo: logo motion, title over image, personality card, event and province lockup, province intro, programme schedule, patterned bumper and title on a plain ground.",
+          "fa": {
+            "title": "یک پکیج، هشت قطعه",
+            "text": "نگاهی به نسخه بوشهر، دور لوگوی اصلی ایرانِ جان: لوگوموشن، عنوان روی تصویر، معرفی مشاهیر، لوگوی مشترک رویداد و استان، معرفی استان، اعلام برنامه، آرم با پترن و عنوان روی زمینه ساده."
+          }
+        },
+        {
+          "type": "text",
+          "title": "Credits",
+          "text": "Motion design: Abbas Jazini\nLogo design: @mortazaee",
+          "fa": {
+            "title": "عوامل",
+            "text": "موشن دیزاین: عباس جزینی\nطراحی لوگو: @mortazaee"
+          }
+        }
+      ],
+      "fa": {
+        "name": "ایرانِ جان",
+        "type": "پکیج موشن رویداد",
+        "role": "موشن دیزاین",
+        "client": "رویداد ملی ایرانِ جان",
+        "description": [
+          "پکیج کامل موشن‌گرافیک برای «ایرانِ جان»، رویداد ملی صداوسیما.",
+          "هر دوره از این رویداد به یک استان می‌رسد. یک هفته، شبکه‌های سراسری رادیو و تلویزیون سراغ فرهنگ، تاریخ، طبیعت، اقتصاد و مردم آن استان می‌روند.",
+          "پکیج یک بار طراحی شد و بعد برای هر استان شخصی‌سازی شد: لوگوموشن، معرفی استان، زیرنویس‌ها، لوگو کرنر، اعلام برنامه و آرم آگهی."
         ]
       }
     },
@@ -419,91 +501,9 @@ window.SITE_CONTENT = {
       }
     },
     {
-      "slug": "iran-e-jan",
-      "name": "Iran-e Jan",
-      "type": "Event motion package",
-      "role": "Motion design",
-      "client": "National event “Iran-e Jan”",
-      "clientUrl": "",
-      "viewUrl": "https://www.instagram.com/abbasjazini.1997/reel/DQw2bQTDfjN/",
-      "showViewButton": true,
-      "description": [
-        "A complete motion graphics package for “Iran-e Jan”, a national event of Iran’s state broadcaster.",
-        "Each edition of the event is devoted to one province. For a week, national TV and radio turn to its culture, history, nature and economy, and to the people who live there.",
-        "The package was built once and then adapted province by province: logo motion, province intro, lower thirds, logo corner, programme schedule and bumpers."
-      ],
-      "card": {
-        "type": "image",
-        "src": "assets/projects/iran-e-jan/cover.jpg",
-        "mobileSrc": "assets/projects/iran-e-jan/cover-mobile.jpg"
-      },
-      "gallery": [
-        {
-          "type": "video",
-          "src": "assets/projects/iran-e-jan/logo-motion.mp4",
-          "poster": "assets/projects/iran-e-jan/logo-motion.jpg",
-          "ratio": 1.7778,
-          "alt": "Iran-e Jan logo motion",
-          "fa": {
-            "alt": "لوگوموشن ایرانِ جان"
-          }
-        },
-        {
-          "type": "video",
-          "src": "assets/projects/iran-e-jan/bushehr-package.mp4",
-          "poster": "assets/projects/iran-e-jan/bushehr-package.jpg",
-          "ratio": 1.7778,
-          "sound": false,
-          "alt": "Eight pieces of the Bushehr package playing around the Iran-e Jan logo",
-          "fa": {
-            "alt": "هشت قطعه از پکیج بوشهر دور لوگوی ایرانِ جان"
-          }
-        },
-        {
-          "type": "video",
-          "src": "assets/projects/iran-e-jan/provinces.mp4",
-          "poster": "assets/projects/iran-e-jan/provinces.jpg",
-          "ratio": 1.7778,
-          "alt": "Twelve province logos changing on the beat",
-          "fa": {
-            "alt": "لوگوی دوازده استان که با ضرب موسیقی عوض می‌شوند"
-          }
-        },
-        {
-          "type": "text",
-          "title": "One package, eight pieces",
-          "text": "The Bushehr edition at a glance, around the main Iran-e Jan logo: logo motion, title over image, personality card, event and province lockup, province intro, programme schedule, patterned bumper and title on a plain ground.",
-          "fa": {
-            "title": "یک پکیج، هشت قطعه",
-            "text": "نگاهی به نسخه بوشهر، دور لوگوی اصلی ایرانِ جان: لوگوموشن، عنوان روی تصویر، معرفی مشاهیر، لوگوی مشترک رویداد و استان، معرفی استان، اعلام برنامه، آرم با پترن و عنوان روی زمینه ساده."
-          }
-        },
-        {
-          "type": "text",
-          "title": "Credits",
-          "text": "Motion design: Abbas Jazini\nLogo design: @mortazaee",
-          "fa": {
-            "title": "عوامل",
-            "text": "موشن دیزاین: عباس جزینی\nطراحی لوگو: @mortazaee"
-          }
-        }
-      ],
-      "fa": {
-        "name": "ایرانِ جان",
-        "type": "پکیج موشن رویداد",
-        "role": "موشن دیزاین",
-        "client": "رویداد ملی ایرانِ جان",
-        "description": [
-          "پکیج کامل موشن‌گرافیک برای «ایرانِ جان»، رویداد ملی صداوسیما.",
-          "هر دوره از این رویداد به یک استان می‌رسد. یک هفته، شبکه‌های سراسری رادیو و تلویزیون سراغ فرهنگ، تاریخ، طبیعت، اقتصاد و مردم آن استان می‌روند.",
-          "پکیج یک بار طراحی شد و بعد برای هر استان شخصی‌سازی شد: لوگوموشن، معرفی استان، زیرنویس‌ها، لوگو کرنر، اعلام برنامه و آرم آگهی."
-        ]
-      }
-    },
-    {
       "slug": "logo-motion",
       "name": "Logo Motion",
-      "type": "Logo animation · 12 marks",
+      "type": "Logo animation · 11 marks",
       "role": "Logo animation",
       "client": "",
       "clientUrl": "",
@@ -611,18 +611,6 @@ window.SITE_CONTENT = {
         },
         {
           "type": "video",
-          "src": "assets/projects/logo-motion/music.mp4",
-          "poster": "assets/projects/logo-motion/music.jpg",
-          "preview": "assets/projects/logo-motion/music-preview.mp4",
-          "title": "IRIB Music Center",
-          "text": "",
-          "ratio": 1.7778,
-          "fa": {
-            "title": "مرکز موسیقی صداوسیما"
-          }
-        },
-        {
-          "type": "video",
           "src": "assets/projects/logo-motion/atieh.mp4",
           "poster": "assets/projects/logo-motion/atieh.jpg",
           "preview": "assets/projects/logo-motion/atieh-preview.mp4",
@@ -674,7 +662,7 @@ window.SITE_CONTENT = {
       ],
       "fa": {
         "name": "لوگوموشن‌ها",
-        "type": "لوگوموشن · ۱۲ نشان",
+        "type": "لوگوموشن · ۱۱ نشان",
         "role": "انیمیت لوگو",
         "client": "",
         "description": [
