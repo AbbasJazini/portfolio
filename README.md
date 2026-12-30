@@ -13,18 +13,20 @@ Open a terminal in this folder and run:
 (Opening `index.html` by double-click does not work: browsers block the card textures for files opened from disk.)
 
 ## Edit content with the local editor
-1. Open http://127.0.0.1:47321/admin/ in Chrome or Edge.
-2. Click **Open portfolio folder** and choose this folder (the one with `index.html`). Allow editing when the browser asks.
-3. Edit name, About text, capabilities, awards, links and projects. **Choose card file** / **Add images or videos** copy your files into `assets/projects/<project>/`.
-4. Click **Save changes** (or Ctrl+S), then reload the site tab.
+Double-click `Open Editor.bat`. The editor (Persian or English) opens in the browser.
 
-The editor only changes files in this folder on your computer. It cannot change the live website on its own;
-publishing is a separate step (below).
+1. Pick a slide in the dark strip on top. Drag slides to reorder them.
+2. Change its cover, layout, media and text. Files you add are copied into `assets/projects/<project>/`.
+3. Click **Save** (Ctrl+S), then **View site**.
+
+- With FFmpeg installed, videos over 15 MB are compressed to stay under it; poster and preview are made automatically.
+- Saving never publishes. The last 30 versions of `data/content.js` are kept in `admin/.backups` (not published).
+- Layouts: `page` (large, one by one), `square` (Instagram-like grid), `mixed` (tiles of different shapes).
+- A project with `hidden: true` stays in the editor but is not shown in the carousel. Its text and media are still public in the repository.
+
+- The site has two languages. Persian texts sit in an `fa` object next to the English ones; `?lang=fa` or `?lang=en` in the address picks one.
 
 You can also edit `data/content.js` by hand in any text editor.
-
-Recommended media: card video 1280×800 or 1280×720 MP4 (H.264, no sound, 5–10 s, under ~3 MB), plus a poster JPG;
-project page images about 2000–2400 px wide JPG/WebP.
 
 ## Live site
 https://abbasjazini.github.io/portfolio/ (repository: https://github.com/AbbasJazini/portfolio)
@@ -46,10 +48,6 @@ GitHub Pages updates the live site about a minute later.
 To update later: edit with the local editor, then upload the changed files (`data/content.js` and any new files in
 `assets/`) to the repository again. GitHub Pages republishes automatically.
 
-Project links look like `.../#northern-lake` and can be shared directly.
+Project links look like `.../#snapp-shared-ride` and can be shared directly.
 
 Cloudflare Pages and Netlify work the same way (connect the repository, no build command, output folder = root).
-
-## Sample media
-The current project videos and stills are free stock footage from Mixkit (mixkit.co, Mixkit free licence) and the
-project names are samples. Replace them with your own work before sending the site to anyone.

@@ -3,14 +3,60 @@
 (() => {
   "use strict";
 
-  const SITE = window.SITE_CONTENT;
-  const PROJECTS = SITE.projects;
-  const N = PROJECTS.length;
-  const INTRO = SITE.intro || {};
+  /* ---------- Language ----------
+     English is the base text; an "fa" object next to it holds the Persian version, and anything
+     missing there falls back to English. The address (?lang=fa) wins, then the visitor's last
+     choice, then the browser's language. */
+  const UI = {
+    en: {
+      about: "About", close: "Close", aboutMe: "About me", cv: "Read my CV", experience: "Experience", education: "Education",
+      capabilities: "Capabilities", awards: "Awards & Recognition", email: "Email", cvFile: "CV (PDF)", copy: "Copy email address", copied: "Email copied",
+      type: "Type", role: "Role", client: "Client", view: "View project", instagram: "Watch on Instagram", language: "Language",
+      play: "Play", pause: "Pause", withSound: "Play with sound", mute: "Mute", seek: "Seek", full: "Full screen", previous: "Previous", next: "Next",
+      stage: "Projects. Use left and right arrow keys to browse, Enter to open.", list: "Project list", projects: "Projects",
+      closeProject: "Home: back to all projects", home: "Home",
+      viewOf: (n) => `View ${n} live project`, prevOf: (n) => `Previous project: ${n}`, nextOf: (n) => `Next project: ${n}`,
+      open: (n) => `Open ${n}`, item: (k) => `Item ${k}`, position: (n, i, all) => `${n}, project ${i} of ${all}`, times: (n) => `${n} times`,
+    },
+    fa: {
+      about: "درباره من", close: "بستن", aboutMe: "درباره من", cv: "رزومه من", experience: "سابقه کار", education: "تحصیلات",
+      capabilities: "مهارت‌ها", awards: "جوایز", email: "ایمیل", cvFile: "رزومه (PDF)", copy: "کپی نشانی ایمیل", copied: "ایمیل کپی شد",
+      type: "نوع کار", role: "نقش من", client: "کارفرما", view: "دیدن پروژه", instagram: "تماشا در اینستاگرام", language: "زبان",
+      play: "پخش", pause: "توقف", withSound: "پخش با صدا", mute: "بی‌صدا", seek: "جلو و عقب بردن", full: "تمام‌صفحه", previous: "قبلی", next: "بعدی",
+      stage: "پروژه‌ها. با کلیدهای چپ و راست جابه‌جا شوید و با Enter باز کنید.", list: "فهرست پروژه‌ها", projects: "پروژه‌ها",
+      closeProject: "خانه: برگشت به همه پروژه‌ها", home: "صفحه اول",
+      viewOf: (n) => `دیدن پروژه ${n}`, prevOf: (n) => `پروژه قبلی: ${n}`, nextOf: (n) => `پروژه بعدی: ${n}`,
+      open: (n) => `باز کردن ${n}`, item: (k) => `مورد ${k}`, position: (n, i, all) => `${n}، پروژه ${i} از ${all}`, times: (n) => `${n} بار`,
+    },
+  };
+  let lang = (() => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q === "fa" || q === "en") return q;
+    try { const s = localStorage.getItem("site-lang"); if (s === "fa" || s === "en") return s; } catch (_) { /* private mode */ }
+    return /^fa\b/i.test(navigator.language || "") ? "fa" : "en";
+  })();
+  const t = (k, ...a) => { const v = UI[lang][k]; return typeof v === "function" ? v(...a) : v; };
+  const num = (n) => Number(n).toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
+  const filled = (v) => (Array.isArray(v) ? v.length > 0 : v !== "" && v != null);
+  function localize(o) {
+    if (Array.isArray(o)) return o.map(localize);
+    if (!o || typeof o !== "object") return o;
+    const out = {};
+    for (const [k, v] of Object.entries(o)) if (k !== "fa") out[k] = localize(v);
+    if (lang === "fa" && o.fa) for (const [k, v] of Object.entries(o.fa)) if (filled(v)) out[k] = v;
+    return out;
+  }
+  let SITE, PROJECTS, INTRO, ITEMS;
   // Carousel items: the first card is the personal intro card, then the projects.
-  const ITEMS = [{ kind: "intro" }, ...PROJECTS.map((p) => ({ kind: "project", p }))];
-  const M = ITEMS.length;
-  const itemName = (it) => (it.kind === "intro" ? INTRO.label || "About me" : it.p.name);
+  function readContent() {
+    SITE = localize(window.SITE_CONTENT);
+    PROJECTS = SITE.projects.filter((p) => !p.hidden); // "hidden" keeps a project in the editor only
+    INTRO = SITE.intro || {};
+    ITEMS = [{ kind: "intro" }, ...PROJECTS.map((p) => ({ kind: "project", p }))];
+  }
+  readContent();
+  const N = PROJECTS.length, M = ITEMS.length;
+  const itemName = (it) => (it.kind === "intro" ? INTRO.label || t("aboutMe") : it.p.name);
   const isRTL = (t) => /[\u0590-\u08FF\uFB1D-\uFEFF]/.test(t || "");
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
@@ -19,29 +65,33 @@
   let reduced = reduceMQ.matches;
   reduceMQ.addEventListener?.("change", (e) => { reduced = e.matches; });
   const mod = (a, n) => ((a % n) + n) % n;
-  const baseTitle = `${SITE.person.name} — ${SITE.person.title}`;
+  const pageTitle = (p) => (p ? `${p.name} | ${SITE.person.name}` : `${SITE.person.name} | ${SITE.person.title}`);
 
-  /* ---------- Static content ---------- */
+  /* ---------- Static content (filled again whenever the language changes) ---------- */
+  function fillPage() {
+  root.lang = lang; root.dir = lang === "fa" ? "rtl" : "ltr";
+  $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  $$("[data-t-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tLabel)));
+  $$("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.lang === lang)));
   $$('[data-bind="name"]').forEach((el) => (el.textContent = SITE.person.name));
   $$('[data-bind="title"]').forEach((el) => (el.textContent = SITE.person.title));
-  document.title = baseTitle;
+  document.title = pageTitle();
 
-  const linkList = $("#project-links");
+  const linkList = $("#project-links"); linkList.replaceChildren();
   PROJECTS.forEach((p) => {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = `#${p.slug}`;
-    a.textContent = `${p.name} — ${p.type}`;
+    a.textContent = `${p.name}, ${p.type}`;
     li.append(a);
     linkList.append(li);
   });
 
-  /* ---------- About panel ---------- */
-  const about = $("#about");
-  const backdrop = $("#about-backdrop");
   const A = SITE.about;
+  ["#about-text", "#experience", "#education", "#caps", "#awards"].forEach((id) => $(id).replaceChildren());
+  $$("#about-links > a").forEach((el) => el.remove());
   $("#about-title").textContent = A.heading;
-  A.paragraphs.forEach((t) => { const p = document.createElement("p"); p.textContent = t; $("#about-text").append(p); });
+  A.paragraphs.forEach((text) => { const p = document.createElement("p"); p.textContent = text; $("#about-text").append(p); });
   const cvList = (listId, headId, rows, main, sub) => {
     const ul = $(listId);
     if (!rows || !rows.length) { $(headId).hidden = true; ul.hidden = true; return; }
@@ -58,13 +108,13 @@
   };
   cvList("#experience", "#exp-head", A.experience, "role", "company");
   cvList("#education", "#edu-head", A.education, "title", "place");
-  A.capabilities.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("#caps").append(li); });
+  A.capabilities.forEach((text) => { const li = document.createElement("li"); li.textContent = text; $("#caps").append(li); });
   if (!(A.awards || []).length) { $("#awards-head").hidden = true; $("#awards").hidden = true; }
   (A.awards || []).forEach((aw) => {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.textContent = aw.name;
-    const c = document.createElement("span"); c.className = "count"; c.textContent = `×${aw.count}`;
-    c.setAttribute("aria-label", `${aw.count} times`);
+    const c = document.createElement("span"); c.className = "count"; c.textContent = `×${num(aw.count)}`;
+    c.setAttribute("aria-label", t("times", num(aw.count)));
     li.append(n, c);
     $("#awards").append(li);
   });
@@ -78,13 +128,18 @@
   });
   if (A.cvFile) {
     const a = document.createElement("a");
-    a.href = A.cvFile; a.target = "_blank"; a.rel = "noopener"; a.textContent = "CV (PDF)";
+    a.href = A.cvFile; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("cvFile");
     linksRow.prepend(a);
   }
   const emailLink = $("#email-link");
   emailLink.href = `mailto:${A.email}`;
   emailLink.title = A.email;
+  }
 
+  /* ---------- About panel ---------- */
+  const about = $("#about");
+  const backdrop = $("#about-backdrop");
+  const langSwitch = $("#lang");
   let lastFocus = null;
   let aboutTimer = 0;
   function openAbout() {
@@ -107,9 +162,9 @@
   $(".about-open").addEventListener("click", openAbout);
   $(".about-close").addEventListener("click", closeAbout);
   backdrop.addEventListener("click", closeAbout);
-  about.addEventListener("keydown", (e) => {
-    if (e.key !== "Tab") return;
-    const f = $$("a[href], button", about).filter((el) => el.offsetParent !== null);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || about.hidden) return;
+    const f = [...$$("button", langSwitch), ...$$("a[href], button", about)].filter((el) => el.offsetParent !== null);
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -133,10 +188,10 @@
   }
   $("#copy-email").addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(A.email);
-      showCopy("Email copied");
+      await navigator.clipboard.writeText(SITE.about.email);
+      showCopy(t("copied"));
     } catch (_) {
-      showCopy(legacyCopy(A.email) ? "Email copied" : A.email);
+      showCopy(legacyCopy(SITE.about.email) ? t("copied") : SITE.about.email);
     }
   });
 
@@ -168,12 +223,13 @@
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     pause: '<path d="M8.5 6v12M15.5 6v12"/>',
     soundOn: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+    full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     soundOff: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',
   };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-  const clock = (t) => { const s = Math.floor(t || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  const clock = (sec) => { const s = Math.floor(sec || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
-  function videoFigure(m, eager) {
+  function videoFigure(m, eager, scope = gallery) {
     const fig = document.createElement("figure");
     fig.className = "player";
     const v = mediaEl(m, eager);
@@ -183,17 +239,25 @@
     const playBtn = button("player-btn"), soundBtn = button("player-btn player-sound");
     const seek = document.createElement("input");
     seek.type = "range"; seek.min = 0; seek.max = 1000; seek.value = 0; seek.className = "player-seek";
-    seek.setAttribute("aria-label", "Seek");
+    seek.setAttribute("aria-label", t("seek"));
     const time = document.createElement("span"); time.className = "player-time";
     bar.append(playBtn, seek, time);
     if (m.sound !== false) bar.append(soundBtn);
+    const fullBtn = button("player-btn player-full");
+    fullBtn.innerHTML = icon("full"); fullBtn.setAttribute("aria-label", t("full"));
+    fullBtn.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (fig.requestFullscreen) fig.requestFullscreen().catch(() => {});
+      else v.webkitEnterFullscreen?.(); // iPhone
+    });
+    bar.append(fullBtn);
     fig.append(v, bar);
 
     const paint = () => {
       playBtn.innerHTML = icon(v.paused ? "play" : "pause");
-      playBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause");
-      soundBtn.innerHTML = icon(v.muted ? "soundOff" : "soundOn") + (v.muted ? "<span>Play with sound</span>" : "");
-      soundBtn.setAttribute("aria-label", v.muted ? "Play with sound" : "Mute");
+      playBtn.setAttribute("aria-label", t(v.paused ? "play" : "pause"));
+      soundBtn.innerHTML = icon(v.muted ? "soundOff" : "soundOn") + (v.muted ? `<span dir="auto">${t("withSound")}</span>` : "");
+      soundBtn.setAttribute("aria-label", t(v.muted ? "withSound" : "mute"));
       fig.classList.toggle("is-paused", v.paused);
       fig.classList.toggle("is-loud", !v.muted);
     };
@@ -207,7 +271,7 @@
     const toggle = () => (v.paused ? v.play().catch(() => {}) : v.pause());
     const setSound = (on) => {
       if (on) {
-        $$("video", gallery).forEach((o) => { if (o !== v) { o.muted = true; o.loop = true; } });
+        $$("video", scope).forEach((o) => { if (o !== v) { o.muted = true; o.loop = true; } });
         if (!fig.dataset.heard) { v.currentTime = 0; fig.dataset.heard = "1"; }
       }
       v.muted = !on; v.loop = !on;
@@ -224,7 +288,162 @@
   }
   const stopVideos = () => $$("video", gallery).forEach((v) => v.pause());
 
-  function renderProject(i) {
+  /* ---------- Gallery layouts ----------
+     project.layout: "page" (default, one column of large media), "square" (equal square tiles) or
+     "mixed" (tiles keep their own shape and are packed into full rows). Grid tiles open in a viewer.
+     Media can carry "ratio" (width / height); without it the shape is read when the file loads. */
+  const PORTRAIT = 0.85;
+  const isGrid = (p) => p.layout === "square" || p.layout === "mixed";
+
+  function textBlock(m) {
+    const box = document.createElement("div");
+    box.className = "text-block"; box.dir = "auto";
+    if (m.title) { const head = document.createElement("h2"); head.textContent = m.title; box.append(head); }
+    String(m.text || "").split(/\n\s*\n/).filter(Boolean).forEach((para) => {
+      const el = document.createElement("p"); el.textContent = para.trim(); box.append(el);
+    });
+    return box;
+  }
+
+  // Calls done(ratio) as soon as the shape of a media item is known.
+  function whenShaped(m, el, done) {
+    if (m.ratio > 0) { done(m.ratio); return; }
+    const read = () => { const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight; if (w && h) done(w / h); };
+    el.addEventListener(el.tagName === "VIDEO" ? "loadedmetadata" : "load", read, { once: true });
+    read();
+  }
+
+  // Tall media sit side by side in pairs; one without a neighbour is centred. Nothing is taller than the screen.
+  function pairPortraits() {
+    let run = [];
+    const flush = () => { run.forEach((el, k) => el.classList.toggle("is-alone", run.length % 2 === 1 && k === run.length - 1)); run = []; };
+    [...gallery.children].forEach((el) => { if (el.classList.contains("is-portrait")) run.push(el); else flush(); });
+    flush();
+  }
+
+  function pageItem(m, k) {
+    if (m.type === "text") return textBlock(m);
+    let fig;
+    if (m.type === "video") fig = videoFigure(m, k < 2);
+    else { fig = document.createElement("figure"); fig.append(mediaEl(m, k < 2)); }
+    whenShaped(m, $("img, video", fig), (ratio) => {
+      fig.style.setProperty("--ratio", ratio);
+      fig.classList.add("is-shaped");
+      fig.classList.toggle("is-portrait", ratio < PORTRAIT);
+      pairPortraits();
+    });
+    return fig;
+  }
+
+  // Short silent previews play only while their tile is on screen.
+  const tileObserver = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting && !reduced && !document.hidden) target.play().catch(() => {}); else target.pause();
+  }), { root: projectEl, threshold: 0.35 });
+
+  function tileEl(m, k, items) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tile";
+    const name = m.title || m.alt || t("item", num(k + 1));
+    b.setAttribute("aria-label", t("open", name));
+    const cover = m.poster || (m.type === "image" ? m.src : "");
+    if (cover) { const img = document.createElement("img"); img.src = cover; img.alt = ""; img.loading = k < 6 ? "eager" : "lazy"; img.decoding = "async"; b.append(img); }
+    const clip = m.type === "video" && (m.preview || (!cover && m.src));
+    if (clip) {
+      const v = document.createElement("video");
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = cover ? "none" : "metadata";
+      v.src = clip; v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      v.addEventListener("playing", () => v.classList.add("is-on"), { once: true });
+      if (!cover) v.classList.add("is-on");
+      b.append(v); tileObserver.observe(v);
+    }
+    if (m.title) { const c = document.createElement("span"); c.className = "tile-name"; c.dir = "auto"; c.textContent = m.title; b.append(c); }
+    b.addEventListener("click", () => openLightbox(items, k));
+    return b;
+  }
+
+  // Splits tiles into rows of nearly equal height that all fill the full width (least total deviation).
+  function packRows(ratios, width, gap, target) {
+    const n = ratios.length, best = [0], from = [0];
+    for (let j = 1; j <= n; j++) {
+      best[j] = Infinity; let sum = 0;
+      for (let i = j - 1; i >= 0; i--) {
+        sum += ratios[i];
+        const h = (width - gap * (j - 1 - i)) / sum;
+        const cost = best[i] + Math.pow(Math.log(h / target), 2);
+        if (cost < best[j]) { best[j] = cost; from[j] = i; }
+      }
+    }
+    const rows = [];
+    for (let j = n; j > 0; j = from[j]) rows.unshift([from[j], j]);
+    return rows;
+  }
+
+  let gridWatcher = null;
+  function renderGallery(p) {
+    gridWatcher?.disconnect(); gridWatcher = null; tileObserver.disconnect();
+    const layout = isGrid(p) ? p.layout : "page";
+    projectEl.dataset.layout = layout;
+    if (layout === "page") { gallery.replaceChildren(...p.gallery.map(pageItem)); pairPortraits(); return; }
+    const items = p.gallery.filter((m) => m.type !== "text");
+    const tiles = items.map((m, k) => tileEl(m, k, items));
+    const grid = document.createElement("div");
+    grid.className = `tiles tiles-${layout}`;
+    gallery.replaceChildren(grid, ...p.gallery.filter((m) => m.type === "text").map(textBlock));
+    if (layout === "square") { grid.append(...tiles); return; }
+    const ratios = items.map((m) => m.ratio || 1);
+    let shown = "";
+    const arrange = () => {
+      const w = grid.clientWidth; if (!w) return;
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+      const rows = packRows(ratios, w, gap, Math.max(200, Math.min(400, w * 0.3)));
+      const key = JSON.stringify([rows, ratios]); if (key === shown) return; shown = key;
+      grid.replaceChildren(...rows.map(([a, b]) => {
+        const row = document.createElement("div"); row.className = "tile-row";
+        for (let k = a; k < b; k++) { tiles[k].style.flexGrow = ratios[k]; tiles[k].style.aspectRatio = ratios[k]; row.append(tiles[k]); }
+        return row;
+      }));
+    };
+    items.forEach((m, k) => { const el = $("img, video", tiles[k]); if (el && !m.ratio) whenShaped(m, el, (x) => { ratios[k] = x; arrange(); }); });
+    gridWatcher = new ResizeObserver(arrange); gridWatcher.observe(grid);
+    arrange();
+  }
+
+  /* ---------- Viewer for grid tiles ---------- */
+  const lightbox = $("#lightbox"), lbStage = $("#lb-stage");
+  let lbItems = [], lbIndex = 0;
+  function showInLightbox(i) {
+    lbIndex = mod(i, lbItems.length);
+    const m = lbItems[lbIndex];
+    $$("video", lbStage).forEach((v) => v.pause());
+    let fig;
+    if (m.type === "video") fig = videoFigure(m, true, lbStage);
+    else { fig = document.createElement("figure"); fig.append(mediaEl(m, true)); }
+    whenShaped(m, $("img, video", fig), (x) => fig.style.setProperty("--ratio", x));
+    lbStage.replaceChildren(fig);
+    $("#lb-title").textContent = m.title || "";
+    $("#lb-text").textContent = m.text || "";
+    const link = $("#lb-link"); link.hidden = !m.link; if (m.link) link.href = m.link;
+    $("#lb-count").textContent = `${num(lbIndex + 1)} / ${num(lbItems.length)}`;
+  }
+  function openLightbox(items, i) {
+    lbItems = items;
+    $$("video", gallery).forEach((v) => v.pause());
+    lightbox.showModal();
+    lightbox.append(langSwitch); // an open dialog covers everything outside it
+    showInLightbox(i);
+  }
+  function closeLightbox() { if (lightbox.open) lightbox.close(); }
+  lightbox.addEventListener("close", () => {
+    $$("video", lbStage).forEach((v) => v.pause()); lbStage.replaceChildren();
+    document.body.append(langSwitch);
+    $$(".tile video", gallery).forEach((v) => { tileObserver.unobserve(v); tileObserver.observe(v); });
+  });
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target === lbStage) closeLightbox(); });
+  $("#lb-close").addEventListener("click", closeLightbox);
+  $("#lb-prev").addEventListener("click", () => showInLightbox(lbIndex - 1));
+  $("#lb-next").addEventListener("click", () => showInLightbox(lbIndex + 1));
+
+  function renderProject(i, keepOpen) {
     const p = PROJECTS[i];
     const prev = PROJECTS[mod(i - 1, N)], next = PROJECTS[mod(i + 1, N)];
     $("#project-title").textContent = p.name;
@@ -232,8 +451,8 @@
     pf("role").textContent = p.role;
     pf("client-row").hidden = !p.client;
     const desc = pf("desc");
-    desc.replaceChildren(...[].concat(p.description || []).filter(Boolean).map((t) => {
-      const el = document.createElement("p"); el.dir = "auto"; el.textContent = t; return el;
+    desc.replaceChildren(...[].concat(p.description || []).filter(Boolean).map((text) => {
+      const el = document.createElement("p"); el.dir = "auto"; el.textContent = text; return el;
     }));
     const client = pf("client");
     client.textContent = p.client;
@@ -241,30 +460,17 @@
     const view = pf("view");
     // Shown only when the project has a link and its "showViewButton" switch is not turned off.
     view.hidden = !p.viewUrl || p.showViewButton === false;
-    if (p.viewUrl) { view.href = p.viewUrl; view.setAttribute("aria-label", `View ${p.name} live project`); }
-    pf("name").textContent = p.name;
+    if (p.viewUrl) { view.href = p.viewUrl; view.setAttribute("aria-label", t("viewOf", p.name)); }
+    pf("name").textContent = p.name; pf("name").dataset.slug = `#${p.slug}`;
     pf("prev").href = `#${prev.slug}`;
-    pf("prev").setAttribute("aria-label", `Previous project: ${prev.name}`);
+    pf("prev").setAttribute("aria-label", t("prevOf", prev.name));
     pf("next").href = `#${next.slug}`;
-    pf("next").setAttribute("aria-label", `Next project: ${next.name}`);
+    pf("next").setAttribute("aria-label", t("nextOf", next.name));
     stopVideos();
-    gallery.replaceChildren(...p.gallery.map((m, k) => {
-      if (m.type === "text") {
-        const box = document.createElement("div");
-        box.className = "text-block"; box.dir = "auto";
-        if (m.title) { const t = document.createElement("h2"); t.textContent = m.title; box.append(t); }
-        String(m.text || "").split(/\n\s*\n/).filter(Boolean).forEach((para) => {
-          const el = document.createElement("p"); el.textContent = para.trim(); box.append(el);
-        });
-        return box;
-      }
-      if (m.type === "video") return videoFigure(m, k < 2);
-      const fig = document.createElement("figure");
-      fig.append(mediaEl(m, k < 2));
-      return fig;
-    }));
-    projectEl.scrollTop = 0;
-    document.title = `${p.name} — ${SITE.person.name}`;
+    if (!keepOpen) closeLightbox();
+    renderGallery(p);
+    if (!keepOpen) projectEl.scrollTop = 0;
+    document.title = pageTitle(p);
   }
 
   let currentView = "home";
@@ -286,10 +492,10 @@
       root.dataset.view = "home";
       projectEl.setAttribute("aria-hidden", "true");
       $("#home").inert = false; $(".site-header").inert = false;
-      document.title = baseTitle;
+      document.title = pageTitle();
       carousel?.pause(false);
       if (wasProject) {
-        stopVideos();
+        stopVideos(); closeLightbox();
         $("#stage").focus({ preventScroll: true });
         setTimeout(() => { if (currentView === "home") gallery.replaceChildren(); }, 600);
       }
@@ -304,6 +510,12 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    if (lightbox.open) { // Escape is handled by the dialog itself
+      if (e.target.type === "range") return;
+      const dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+      if (dir) showInLightbox(lbIndex + (root.dir === "rtl" ? -dir : dir));
+      return;
+    }
     if (e.key === "Escape") {
       if (!about.hidden) { closeAbout(); return; }
       if (currentView === "project") { location.hash = ""; return; }
@@ -311,8 +523,9 @@
     if (currentView === "project" && !e.altKey && !e.metaKey && !e.ctrlKey) {
       const t = e.target;
       if (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return;
-      if (e.key === "ArrowLeft") { location.hash = pf("prev").getAttribute("href"); }
-      if (e.key === "ArrowRight") { location.hash = pf("next").getAttribute("href"); }
+      const back = root.dir === "rtl" ? "ArrowRight" : "ArrowLeft", on = root.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+      if (e.key === back) { location.hash = pf("prev").getAttribute("href"); }
+      if (e.key === on) { location.hash = pf("next").getAttribute("href"); }
     }
   });
 
@@ -339,7 +552,7 @@
     return el;
   });
   // Size the window to the longest name so it never jumps in width.
-  (() => {
+  function sizeReel() {
     const probe = document.createElement("span");
     probe.className = "reel-item"; probe.style.visibility = "hidden";
     reel.append(probe);
@@ -347,7 +560,7 @@
     ITEMS.forEach((it) => { probe.textContent = itemName(it); w = Math.max(w, probe.offsetWidth); });
     probe.remove();
     reel.parentElement.style.setProperty("--reel-w", `${Math.ceil(w)}px`);
-  })();
+  }
   let shownIndex = -1;
   function drawArc(pos) {
     const f = mod(pos, M);                       // 0 .. M
@@ -370,7 +583,7 @@
     const i = mod(Math.round(pos), M);
     if (i !== shownIndex) {
       shownIndex = i;
-      live.textContent = i === 0 ? itemName(ITEMS[0]) : `${ITEMS[i].p.name}, project ${i} of ${N}`;
+      live.textContent = i === 0 ? itemName(ITEMS[0]) : t("position", ITEMS[i].p.name, num(i), num(N));
     }
   }
 
@@ -391,7 +604,7 @@
   function teaser(p) {
     if (p.hoverLine && p.hoverLine.trim()) return p.hoverLine.trim();
     const loud = p.gallery.some((m) => m.type === "video" && m.sound !== false);
-    const lines = TEASERS[loud ? "sound" : "plain"][isRTL(p.name) ? "fa" : "en"];
+    const lines = TEASERS[loud ? "sound" : "plain"][lang];
     return lines[PROJECTS.indexOf(p) % lines.length];
   }
 
@@ -564,11 +777,11 @@
        Persian/Arabic. Both are redrawn when the card shape changes (phone portrait vs wide) or fonts load. */
     let introPhoto = null;
     if (INTRO.photo) { const im = new Image(); im.onload = () => { introPhoto = im; buildOverlays(true); }; im.src = INTRO.photo; }
-    const fontFor = (t, weight, px) => `${weight} ${Math.round(px)}px ${isRTL(t) ? '"Vazirmatn", Tahoma' : '"Inter", "Helvetica Neue", Arial'}, sans-serif`;
+    const fontFor = (text, weight, px) => `${weight} ${Math.round(px)}px ${isRTL(text) ? '"Vazirmatn", Tahoma' : '"Inter", "Helvetica Neue", Arial'}, sans-serif`;
     function wrap(ctx, text, maxW) {
       const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
       let line = "";
-      for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+      for (const w of words) { const next = line ? line + " " + w : w; if (ctx.measureText(next).width > maxW && line) { lines.push(line); line = w; } else line = next; }
       if (line) lines.push(line);
       return lines;
     }
@@ -586,7 +799,7 @@
       // top row: label and availability
       const small = W * (portrait ? 0.034 : 0.019);
       ctx.fillStyle = "#77756f"; ctx.font = fontFor(INTRO.label, 500, small);
-      ctx.fillText(INTRO.label || "About me", x0, m + small);
+      ctx.fillText(INTRO.label || t("aboutMe"), x0, m + small);
       if (INTRO.availability) {
         ctx.font = fontFor(INTRO.availability, 500, small);
         const tw = ctx.measureText(INTRO.availability).width;
@@ -620,7 +833,7 @@
         wrap(ctx, INTRO.tagline, Math.min(textW, W * (portrait ? 0.84 : 0.5))).slice(0, 3).forEach((l) => { ctx.fillText(l, x0, y); y += mid * 1.35; });
       }
       // button
-      const label = INTRO.button || "Read my CV";
+      const label = INTRO.button || t("cv");
       const bf = W * (portrait ? 0.036 : 0.02);
       ctx.font = fontFor(label, 500, bf);
       const bw = ctx.measureText(label).width + bf * 2.6, bh = bf * 2.6, by = H - m - bh;
@@ -661,7 +874,7 @@
     }
     if (document.fonts) {
       Promise.all(["600 40px Inter", "400 40px Inter", "600 40px Vazirmatn", "400 40px Vazirmatn"].map((f) => document.fonts.load(f).catch(() => {})))
-        .then(() => buildOverlays(true));
+        .then(() => { buildOverlays(true); sizeReel(); });
     }
 
     /* Layout: choose a field of view so the centre card fills a set share of the screen. */
@@ -918,6 +1131,7 @@
     start();
 
     return {
+      relabel() { cards.forEach((c) => (c.p = ITEMS[c.i].p)); hint.card = null; buildOverlays(true); },
       jumpTo(i) {
         const cur = nearest(target);
         const d = mod(i + 1 - cur + M / 2, M) - M / 2; // i is a project index; item = i + 1
@@ -954,11 +1168,34 @@
     items.forEach((it) => io.observe(it));
     setLoad(1);
     return {
+      relabel() { items.forEach((a, k) => a.setAttribute("aria-label", PROJECTS[k].name)); },
       jumpTo(i) { items[i]?.scrollIntoView({ inline: "center", block: "nearest" }); },
       pause() {},
     };
   }
 
+  /* ---------- Language switch ---------- */
+  const rememberInAddress = () => { const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u); };
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next;
+    try { localStorage.setItem("site-lang", lang); } catch (_) { /* private mode */ }
+    rememberInAddress();
+    const openTile = lightbox.open ? lbIndex : -1, scroll = projectEl.scrollTop;
+    readContent(); fillPage(); sizeReel(); shownIndex = -1;
+    carousel.relabel();
+    if (currentView !== "project") return;
+    const i = PROJECTS.findIndex((p) => `#${p.slug}` === pf("name").dataset.slug);
+    if (i < 0) return;
+    if (openTile >= 0) { // keep the viewer open on the same piece
+      lbItems = PROJECTS[i].gallery.filter((m) => m.type !== "text");
+      renderProject(i, true); showInLightbox(openTile);
+    } else renderProject(i, true);
+    projectEl.scrollTop = scroll;
+  }
+  $$("button", langSwitch).forEach((b) => b.addEventListener("click", () => setLang(b.lang)));
+
+  fillPage(); sizeReel();
   try {
     carousel = createCarousel();
   } catch (err) {
