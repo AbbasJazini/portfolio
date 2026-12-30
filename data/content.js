@@ -175,7 +175,7 @@ window.SITE_CONTENT = {
       "viewUrl": "",
       "showViewButton": true,
       "description": [
-        "An animated film that introduces Snapp!’s shared ride: two strangers heading the same way, one car, and what happens on the back seat between them.",
+        "An animated film that introduces Snapp!’s shared ride.",
         "The story explains the service step by step, from booking and matching to pick-up and drop-off."
       ],
       "card": {
@@ -261,7 +261,7 @@ window.SITE_CONTENT = {
         "role": "موشن دیزاین",
         "client": "اسنپ",
         "description": [
-          "فیلمی انیمیشنی برای معرفی سفر اشتراکی اسنپ: دو مسافر هم‌مسیر، یک ماشین، و ماجراهای صندلی عقب.",
+          "موشن گرافیک معرفی سفر اشتراکی اسنپ",
           "داستان، سرویس را قدم‌به‌قدم توضیح می‌دهد؛ از درخواست و پیدا شدن هم‌سفر تا سوار و پیاده شدن."
         ]
       }
@@ -276,8 +276,7 @@ window.SITE_CONTENT = {
       "viewUrl": "",
       "showViewButton": true,
       "description": [
-        "The station ident for the International Resistance Film Festival.",
-        "A golden bud opens into a strip of film that travels through a forest of cypress trees, turns into light and settles as the festival’s emblem."
+        "The station ident for the International Resistance Film Festival."
       ],
       "card": {
         "type": "video",
@@ -313,8 +312,7 @@ window.SITE_CONTENT = {
         "role": "موشن دیزاین",
         "client": "جشنواره بین‌المللی فیلم مقاومت",
         "description": [
-          "آرم استیشن جشنواره بین‌المللی فیلم مقاومت.",
-          "غنچه‌ای طلایی باز می‌شود و نوار فیلمی از دلش بیرون می‌آید؛ از میان جنگل سرو می‌گذرد، به نور تبدیل می‌شود و در نشان جشنواره آرام می‌گیرد."
+          "طراحی و اجرای  آرم استیشن و بسته CG جشنواره بین‌المللی فیلم مقاومت"
         ]
       }
     },
@@ -330,7 +328,7 @@ window.SITE_CONTENT = {
       "description": [
         "A complete motion graphics package for “Iran-e Jan”, a national event of Iran’s state broadcaster.",
         "Each edition of the event is devoted to one province. For a week, national TV and radio turn to its culture, history, nature and economy, and to the people who live there.",
-        "The package was built once and then adapted province by province: logo motion, province intro, lower thirds, logo corner, programme schedule and bumpers."
+        "The package was built and then adapted province by province: logo motion, province intro, lower thirds, logo corner, programme schedule and bumpers."
       ],
       "card": {
         "type": "image",
@@ -396,7 +394,7 @@ window.SITE_CONTENT = {
         "description": [
           "پکیج کامل موشن‌گرافیک برای «ایرانِ جان»، رویداد ملی صداوسیما.",
           "هر دوره از این رویداد به یک استان می‌رسد. یک هفته، شبکه‌های سراسری رادیو و تلویزیون سراغ فرهنگ، تاریخ، طبیعت، اقتصاد و مردم آن استان می‌روند.",
-          "پکیج یک بار طراحی شد و بعد برای هر استان شخصی‌سازی شد: لوگوموشن، معرفی استان، زیرنویس‌ها، لوگو کرنر، اعلام برنامه و آرم آگهی."
+          "پکیج طراحی و برای هر استان شخصی‌سازی شد: لوگوموشن، معرفی استان، زیرنویس‌ها، لوگو کرنر، اعلام برنامه و آرم آگهی."
         ]
       }
     },
@@ -458,10 +456,7 @@ window.SITE_CONTENT = {
       "clientUrl": "",
       "viewUrl": "",
       "showViewButton": true,
-      "description": [
-        "Two vertical films that announce Snapp! Market campaigns and walk people through them inside the app.",
-        "The Gold Mission, with Melligold, shows how everyday shopping earns points towards a gold prize. Black Friday goes from the offer to the basket to the courier at the door."
-      ],
+      "description": [],
       "card": {
         "type": "image",
         "src": "assets/projects/snapp-market-campaigns/cover.jpg",
@@ -493,11 +488,7 @@ window.SITE_CONTENT = {
         "name": "کمپین‌های اسنپ‌مارکت",
         "type": "فیلم کمپین داخل اپ · ۲ فیلم",
         "role": "موشن دیزاین",
-        "client": "اسنپ‌مارکت",
-        "description": [
-          "دو فیلم عمودی که کمپین‌های اسنپ‌مارکت را خبر می‌دهند و مسیرشان را داخل اپ نشان می‌دهند.",
-          "مأموریت طلا، با همکاری ملی‌گلد، نشان می‌دهد چطور خرید روزمره به امتیاز و جایزه طلا می‌رسد. فیلم جمعه سیاه از تخفیف شروع می‌شود، به سبد خرید می‌رسد و با پیک جلوی در تمام می‌شود."
-        ]
+        "client": "اسنپ‌مارکت"
       }
     },
     {
@@ -681,7 +672,7 @@ window.SITE_CONTENT = {
       "showViewButton": true,
       "layout": "mixed",
       "description": [
-        "An ongoing collaboration with Snapp! Market: motion for the website, app feature films and reels."
+        "collaboration with Snapp! Market: motions for the website, app feature films and reels."
       ],
       "card": {
         "type": "video",
@@ -775,7 +766,7 @@ window.SITE_CONTENT = {
         "role": "موشن دیزاین",
         "client": "اسنپ‌مارکت",
         "description": [
-          "همکاری ادامه‌دار با اسنپ‌مارکت: موشن برای سایت، فیلم معرفی امکانات اپ و ریلز."
+          "همکاری با اسنپ‌مارکت: موشن های سایت، فیلم معرفی امکانات اپ و ریلزهای تبلیغاتی."
         ]
       }
     },
