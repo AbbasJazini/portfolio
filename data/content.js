@@ -495,7 +495,7 @@ window.SITE_CONTENT = {
     {
       "slug": "logo-motion",
       "name": "Logo Motion",
-      "type": "Logo animation · 13 marks",
+      "type": "Logo animation",
       "role": "Logo animation",
       "client": "",
       "clientUrl": "",
@@ -685,7 +685,7 @@ window.SITE_CONTENT = {
       ],
       "fa": {
         "name": "لوگوموشن‌ها",
-        "type": "لوگوموشن · ۱۳ نشان",
+        "type": "لوگوموشن",
         "role": "انیمیت لوگو",
         "client": "",
         "description": [
