@@ -526,18 +526,6 @@ window.SITE_CONTENT = {
           }
         },
         {
-          "type": "image",
-          "src": "assets/projects/logo-motion/sheykh-ali-khan.jpg",
-          "title": "Sheykh Ali Khan",
-          "text": "Logo design: @omidnaeini_com",
-          "link": "https://www.instagram.com/abbasjazini.1997/reel/CxYC87qN7uA/",
-          "ratio": 1,
-          "fa": {
-            "title": "شیخ علی‌خان",
-            "text": "طراحی لوگو: @omidnaeini_com"
-          }
-        },
-        {
           "type": "video",
           "src": "assets/projects/logo-motion/gilan.mp4",
           "poster": "assets/projects/logo-motion/gilan.jpg",
@@ -605,6 +593,20 @@ window.SITE_CONTENT = {
         },
         {
           "type": "video",
+          "src": "assets/projects/logo-motion/sheykh-ali-khan.mp4",
+          "poster": "assets/projects/logo-motion/sheykh-ali-khan.jpg",
+          "preview": "assets/projects/logo-motion/sheykh-ali-khan-preview.mp4",
+          "title": "Sheykh Ali Khan",
+          "text": "Logo design: @omidnaeini_com",
+          "link": "https://www.instagram.com/abbasjazini.1997/reel/CxYC87qN7uA/",
+          "ratio": 1,
+          "fa": {
+            "title": "شیخ علی‌خان",
+            "text": "طراحی لوگو: @omidnaeini_com"
+          }
+        },
+        {
+          "type": "video",
           "src": "assets/projects/logo-motion/atieh.mp4",
           "poster": "assets/projects/logo-motion/atieh.jpg",
           "preview": "assets/projects/logo-motion/atieh-preview.mp4",
@@ -664,6 +666,19 @@ window.SITE_CONTENT = {
           "ratio": 1,
           "fa": {
             "title": "بوک گاردن",
+            "text": "طراحی لوگو: عطیه بهشتی"
+          }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/logo-motion/jazayeri.mp4",
+          "poster": "assets/projects/logo-motion/jazayeri.jpg",
+          "preview": "assets/projects/logo-motion/jazayeri-preview.mp4",
+          "title": "Jazayeri Jewelery",
+          "text": "Logo design: Atiyeh Beheshti",
+          "ratio": 1,
+          "fa": {
+            "title": "طلا و جواهرات جزایری",
             "text": "طراحی لوگو: عطیه بهشتی"
           }
         }
