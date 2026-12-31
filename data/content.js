@@ -495,7 +495,7 @@ window.SITE_CONTENT = {
     {
       "slug": "logo-motion",
       "name": "Logo Motion",
-      "type": "Logo animation · 11 marks",
+      "type": "Logo animation · 13 marks",
       "role": "Logo animation",
       "client": "",
       "clientUrl": "",
@@ -552,12 +552,14 @@ window.SITE_CONTENT = {
           }
         },
         {
-          "type": "image",
-          "src": "assets/projects/logo-motion/shab-haye-roshan.jpg",
+          "type": "video",
+          "src": "assets/projects/logo-motion/shab-haye-roshan.mp4",
+          "poster": "assets/projects/logo-motion/shab-haye-roshan.jpg",
+          "preview": "assets/projects/logo-motion/shab-haye-roshan-preview.mp4",
           "title": "Shab-haye Roshan",
           "text": "Ofogh TV, Yalda night special · Logo design: Hossein Mortazaei (@mortazaee) · Music & sound design: Amir Rostami (@amir_rostami_musicallife)",
+          "ratio": 1.7778,
           "link": "https://www.instagram.com/abbasjazini.1997/reel/DG0fvhbtMQq/",
-          "ratio": 1,
           "fa": {
             "title": "شب‌های روشن",
             "text": "ویژه‌برنامه شب یلدای شبکه افق · طراحی لوگو: @mortazaee · موسیقی و صدا: @amir_rostami_musicallife"
@@ -650,11 +652,37 @@ window.SITE_CONTENT = {
           "fa": {
             "title": "نوزدهمین جشنواره فیلم مقاومت"
           }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/logo-motion/hamboudgah.mp4",
+          "poster": "assets/projects/logo-motion/hamboudgah.jpg",
+          "preview": "assets/projects/logo-motion/hamboudgah-preview.mp4",
+          "title": "Hamboudgah",
+          "text": "Logo design: Atiyeh Beheshti",
+          "ratio": 1,
+          "fa": {
+            "title": "همبودگاه",
+            "text": "طراحی لوگو: عطیه بهشتی"
+          }
+        },
+        {
+          "type": "video",
+          "src": "assets/projects/logo-motion/book-garden.mp4",
+          "poster": "assets/projects/logo-motion/book-garden.jpg",
+          "preview": "assets/projects/logo-motion/book-garden-preview.mp4",
+          "title": "Book Garden",
+          "text": "Logo design: Atiyeh Beheshti",
+          "ratio": 1,
+          "fa": {
+            "title": "بوک گاردن",
+            "text": "طراحی لوگو: عطیه بهشتی"
+          }
         }
       ],
       "fa": {
         "name": "لوگوموشن‌ها",
-        "type": "لوگوموشن · ۱۱ نشان",
+        "type": "لوگوموشن · ۱۳ نشان",
         "role": "انیمیت لوگو",
         "client": "",
         "description": [
