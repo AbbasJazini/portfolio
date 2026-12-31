@@ -643,18 +643,6 @@ window.SITE_CONTENT = {
         },
         {
           "type": "video",
-          "src": "assets/projects/logo-motion/fest19.mp4",
-          "poster": "assets/projects/logo-motion/fest19.jpg",
-          "preview": "assets/projects/logo-motion/fest19-preview.mp4",
-          "title": "19th Resistance Film Festival",
-          "text": "",
-          "ratio": 1.7778,
-          "fa": {
-            "title": "نوزدهمین جشنواره فیلم مقاومت"
-          }
-        },
-        {
-          "type": "video",
           "src": "assets/projects/logo-motion/hamboudgah.mp4",
           "poster": "assets/projects/logo-motion/hamboudgah.jpg",
           "preview": "assets/projects/logo-motion/hamboudgah-preview.mp4",
