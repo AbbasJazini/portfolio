@@ -100,7 +100,7 @@ window.SITE_CONTENT = {
         }
       }
     ],
-    "cvFile": "",
+    "cvFile": "assets/cv/cv-abbas-jazini-2026.pdf",
     "capabilities": [
       "Logo animation",
       "Explainer videos",
@@ -357,6 +357,15 @@ window.SITE_CONTENT = {
           }
         },
         {
+          "type": "text",
+          "title": "Credits",
+          "text": "Motion design: Abbas Jazini\nLogo design: @mortazaee",
+          "fa": {
+            "title": "عوامل",
+            "text": "موشن دیزاین: عباس جزینی\nطراحی لوگو: حسین مرتضایی"
+          }
+        },
+        {
           "type": "video",
           "src": "assets/projects/iran-e-jan/bushehr-package.mp4",
           "poster": "assets/projects/iran-e-jan/bushehr-package.jpg",
@@ -375,24 +384,6 @@ window.SITE_CONTENT = {
           "alt": "Twelve province logos changing on the beat",
           "fa": {
             "alt": "لوگوی دوازده استان که با ضرب موسیقی عوض می‌شوند"
-          }
-        },
-        {
-          "type": "text",
-          "title": "One package, eight pieces",
-          "text": "The Bushehr edition at a glance, around the main Iran-e Jan logo: logo motion, title over image, personality card, event and province lockup, province intro, programme schedule, patterned bumper and title on a plain ground.",
-          "fa": {
-            "title": "یک پکیج، هشت قطعه",
-            "text": "نگاهی به نسخه بوشهر، دور لوگوی اصلی ایرانِ جان: لوگوموشن، عنوان روی تصویر، معرفی مشاهیر، لوگوی مشترک رویداد و استان، معرفی استان، اعلام برنامه، آرم با پترن و عنوان روی زمینه ساده."
-          }
-        },
-        {
-          "type": "text",
-          "title": "Credits",
-          "text": "Motion design: Abbas Jazini\nLogo design: @mortazaee",
-          "fa": {
-            "title": "عوامل",
-            "text": "موشن دیزاین: عباس جزینی\nطراحی لوگو: @mortazaee"
           }
         }
       ],
